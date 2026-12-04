@@ -206,3 +206,89 @@ export function catalogSummary(priced) {
       : null,
   };
 }
+
+/**
+ * Previsão do mês com todos os produtos completos (RN-16). Não muda preço nenhum.
+ * Cada produto "deixa" no mês (preço − custos variáveis − taxa) × volume; os custos
+ * fixos do negócio saem UMA vez do total (somar o lucro de cada produto os contaria
+ * de novo em cada um, porque cada preço já rateia o total pelo próprio volume).
+ * @param {{ complete: boolean, result: object }[]} priced
+ */
+export function monthlyForecast(business, priced) {
+  const complete = priced.filter((p) => p.complete);
+  const fixedCosts = complete.length ? num(business.monthlyFixedCosts) : 0;
+  let revenue = 0;
+  let leftover = 0;
+  let labor = 0;
+  for (const { result: r } of complete) {
+    const volume = r.fixed.monthlyVolume;
+    revenue += r.finalPrice * volume;
+    leftover += r.contributionMargin * volume;
+    labor += r.labor.cost * volume;
+  }
+  const profit = leftover - fixedCosts;
+  const forYou = profit + labor;
+  return {
+    products: complete.length,
+    revenue,
+    fixedCosts,
+    labor,
+    profit,
+    forYou,
+    costs: revenue - forYou,
+    marginPct: revenue > 0 ? (profit / revenue) * 100 : null,
+    fixedCostsCoveredPct: fixedCosts > 0 ? Math.min(100, (leftover / fixedCosts) * 100) : 100,
+  };
+}
+
+/** Quanto cada produto completo deixa no mês, antes dos custos fixos (RN-16), do maior para o menor. */
+export function productLeftovers(priced) {
+  const rows = priced
+    .filter((p) => p.complete)
+    .map(({ product, result: r }) => ({
+      id: product.id,
+      name: product.name,
+      saleUnit: r.saleUnit,
+      price: r.finalPrice,
+      volume: r.fixed.monthlyVolume,
+      leftover: r.contributionMargin * r.fixed.monthlyVolume,
+    }))
+    .sort((a, b) => b.leftover - a.leftover);
+  // Comprimento da barra (0–100) em relação ao maior; sobra negativa não desenha barra.
+  const max = Math.max(0, ...rows.map((r) => r.leftover));
+  return rows.map((r) => ({ ...r, barPct: max > 0 ? Math.max(0, (r.leftover / max) * 100) : 0 }));
+}
+
+/**
+ * O que pede atenção no caderno, do mais grave ao menos grave.
+ * @returns {{ kind: 'loss'|'clamped'|'pending'|'material', id: string, name: string, detail: string }[]}
+ */
+export function attentionItems(priced, materials, products) {
+  const items = [];
+  for (const { product, result: r, complete } of priced) {
+    const name = product.name || 'Produto sem nome';
+    if (complete && r.isLoss) items.push({ kind: 'loss', id: product.id, name, detail: 'Vende com prejuízo' });
+    else if (complete && r.divisorClamped) items.push({ kind: 'clamped', id: product.id, name, detail: 'Margem + taxa acima de 95%' });
+  }
+  for (const { product, issues } of priced) {
+    if (issues.length > 0)
+      items.push({
+        kind: 'pending',
+        id: product.id,
+        name: product.name || 'Produto sem nome',
+        detail: issues.length === 1 ? 'Falta 1 dado' : `Faltam ${issues.length} dados`,
+      });
+  }
+  for (const m of materials) {
+    if (!materialUnitPrice(m)) {
+      const used = productsUsing(m.id, products).length;
+      items.push({
+        kind: 'material',
+        id: m.id,
+        name: m.name,
+        detail: used ? `Sem preço · usada em ${used === 1 ? '1 produto' : `${used} produtos`}` : 'Sem preço',
+      });
+    }
+  }
+  return items;
+}

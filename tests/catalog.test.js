@@ -187,3 +187,68 @@ test('resumo do caderno: média só dos produtos completos', async () => {
   assert.deepEqual(s, { total: 3, complete: 2, pending: 1, avgMarginPct: 25 });
   assert.equal(catalogSummary([]).avgMarginPct, null);
 });
+
+test('previsão do mês: um produto dá o mesmo que a projeção dele (RN-16)', async () => {
+  const { monthlyForecast, productLeftovers } = await import('../src/core/catalog.js');
+  const { business, materials, product } = goldenCatalog();
+  const one = priceProduct(business, product, materials);
+  const f = monthlyForecast(business, [one]);
+  close(f.revenue, one.result.projectedRevenue, 1e-9);
+  close(f.forYou, one.result.projectedTotalGain, 1e-9);
+  close(f.profit, one.result.netProfit * 100, 1e-9);
+  close(f.costs + f.forYou, f.revenue, 1e-9);
+  assert.equal(f.fixedCostsCoveredPct, 100);
+  const [row] = productLeftovers([{ ...one, product }]);
+  close(row.leftover - 300, f.profit, 1e-9);
+});
+
+test('previsão do mês: custos fixos saem uma vez só, não uma por produto (RN-16)', async () => {
+  const { monthlyForecast } = await import('../src/core/catalog.js');
+  const { business, materials, product } = goldenCatalog();
+  const a = priceProduct(business, product, materials);
+  const b = priceProduct(business, { ...product, id: 'p2' }, materials);
+  const f = monthlyForecast(business, [a, b]);
+  // Dois produtos iguais: o dobro da sobra, menos 300 uma vez só.
+  close(f.profit, 2 * a.result.contributionMargin * 100 - 300, 1e-9);
+  assert.ok(f.profit > a.result.netProfit * 100 * 2); // somar o lucro de cada um contaria 600
+  const incomplete = { ...b, complete: false };
+  assert.equal(monthlyForecast(business, [incomplete]).products, 0);
+  assert.equal(monthlyForecast(business, [incomplete]).fixedCosts, 0);
+  assert.equal(monthlyForecast(business, []).marginPct, null);
+});
+
+test('ranking do que cada produto deixa no mês, do maior para o menor', async () => {
+  const { productLeftovers } = await import('../src/core/catalog.js');
+  const { business, materials, product } = goldenCatalog();
+  const small = { ...product, id: 'p2', name: 'Mini', monthlyVolume: 10 };
+  const rows = productLeftovers([
+    { product: small, ...priceProduct(business, small, materials) },
+    { product, ...priceProduct(business, product, materials) },
+    { product: { ...product, id: 'p3' }, ...priceProduct(business, { ...product, laborMinutes: null }, materials) },
+  ]);
+  assert.deepEqual(rows.map((r) => r.id), ['p1', 'p2']);
+  assert.equal(rows[0].barPct, 100);
+  close(rows[1].barPct, (rows[1].leftover / rows[0].leftover) * 100, 1e-9);
+});
+
+test('o que pede atenção: prejuízo, dado faltando e matéria-prima sem preço', async () => {
+  const { attentionItems } = await import('../src/core/catalog.js');
+  const { business, materials, product } = goldenCatalog();
+  const loss = { ...product, id: 'p2', name: 'Barato', marginPct: 0, roundUp: false };
+  const lossPriced = priceProduct(business, loss, materials);
+  lossPriced.result = { ...lossPriced.result, isLoss: true }; // força o caso
+  const pending = { ...product, id: 'p3', name: 'Sem tempo', laborMinutes: null };
+  const noPrice = [...materials, { id: 'm9', name: 'Glitter', packPrice: null, packQty: 10, packUnit: 'g' }];
+  const items = attentionItems(
+    [
+      { product, ...priceProduct(business, product, materials) },
+      { product: loss, ...lossPriced },
+      { product: pending, ...priceProduct(business, pending, materials) },
+    ],
+    noPrice,
+    [product, loss, pending],
+  );
+  assert.deepEqual(items.map((i) => [i.kind, i.id]), [['loss', 'p2'], ['pending', 'p3'], ['material', 'm9']]);
+  assert.equal(items[1].detail, 'Falta 1 dado');
+  assert.equal(items[2].detail, 'Sem preço');
+});

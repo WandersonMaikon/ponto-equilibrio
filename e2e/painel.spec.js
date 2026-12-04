@@ -97,7 +97,12 @@ test('primeiro uso: do caderno vazio ao caso de ouro digitado pela interface (R$
 test('dados da v0.3 viram o primeiro produto com o mesmo preço (RF-25)', async ({ page }) => {
   await openWithSaved(page, V2_GOLDEN);
   await expect(page.getByRole('link', { name: /Bolo de laranja/ })).toContainText(brl('38,82'));
-  await expect(page.getByRole('link', { name: /Bolo de laranja/ })).toContainText('Completo');
+  // Previsão do mês (RN-16): com um produto só, bate com a projeção da ficha
+  const forecast = page.getByRole('region', { name: 'Previsão do mês' });
+  await expect(forecast).toContainText(brl('2.264,73')); // fica para você
+  await expect(forecast).toContainText(brl('3.882,43')); // faturamento
+  await expect(page.getByRole('meter', { name: 'Custos fixos cobertos' })).toHaveAttribute('aria-valuenow', '100');
+  await expect(page.getByText('Tudo em dia')).toBeVisible();
 
   await page.getByRole('link', { name: /Bolo de laranja/ }).click();
   await expect(page.getByRole('heading', { name: 'Bolo de laranja', level: 1 })).toBeVisible();

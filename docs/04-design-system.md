@@ -58,6 +58,14 @@ Barra segmentada fina (8 px, pontas arredondadas, 2 px de espaço entre partes) 
 | Taxas de venda | `series-6` | `#008a17` |
 | Lucro | `series-7` | `#6a4ce2` |
 
+### Tela Início (painel)
+
+- **Previsão do mês:** o único cartão escuro do app (`zinc-900` com brilho `accent` desfocado), para o número principal. "Fica para você" em ≥ 44 px; abaixo, faturamento, custos e lucro do negócio (verde, ou vermelho se negativo) e um medidor (`role="meter"`) dos custos fixos cobertos. Sem produto completo, mostra a pergunta e o atalho "Completar produto".
+- **Precisa da sua atenção:** até 6 itens (prejuízo, preço no mínimo, dado faltando, matéria-prima sem preço), cada um com selo e link; vazio, mostra "Tudo em dia".
+- **Números rápidos:** 4 cartões com ícone (o ícone some abaixo de `sm`); 2 colunas no celular, 4 no computador.
+- **Quanto cada produto deixa no mês:** barras horizontais ordenadas, numa cor só (`accent-600`), com o valor em texto na ponta; a largura vem do core (`barPct`).
+- **Para onde vai o preço:** barra segmentada alta (28 px, cantos de 4 px, 2 px entre partes) com o % escrito dentro quando cabe (≥ 11%) e legenda com R$; texto branco sobre `series-1/6/7` e `zinc-950` sobre as outras. Com mais de um produto completo, escolhe-se o produto numa lista.
+
 ## Forma e espaço
 
 | Token | Uso |
