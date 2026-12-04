@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Calculadora de Precificação de Bolo Caseiro</title>
+  <!-- Google Fonts: Inter e Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* Estilização personalizada para sliders e barras de rolagem suaves */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 999px;
+      background: #e5e7eb;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #d97706;
+      cursor: pointer;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(217, 119, 6, 0.4);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #d97706;
+      cursor: pointer;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(217, 119, 6, 0.4);
+    }
+    /* Remove setas padrão exageradas em inputs numéricos em alguns browsers */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      opacity: 0.6;
+    }
+    /* ===================================================================
+       RESPONSIVO (celular e tablet)
+       Os seletores começam com "body" para vencer as classes do Tailwind,
+       que o CDN injeta depois deste bloco.
+       =================================================================== */
+    .mobile-bar { display: none; }
+
+    /* Abaixo de 1024px o resultado fica no fim da página */
+    @media (max-width: 1023.98px) {
+      /* 16px evita o zoom automático do iPhone ao tocar no campo */
+      body input:not([type="range"]):not([type="checkbox"]),
+      body select { font-size: 16px; }
+
+      /* Espaço para a barra de preço não cobrir o fim da página */
+      body { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+
+      body .mobile-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        position: fixed;
+        left: 0; right: 0; bottom: 0;
+        z-index: 40;
+        padding: 10px max(16px, env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+        background: #1c1917;
+        color: #fff;
+        box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.18);
+        transition: transform 0.25s ease, visibility 0.25s;
+      }
+      body .mobile-bar.is-hidden { transform: translateY(100%); visibility: hidden; }
+      .mobile-bar small { display: block; font-size: 11px; color: #a8a29e; }
+      .mobile-bar strong { display: block; font-size: 18px; white-space: nowrap; }
+      .mobile-bar .profit strong { color: #34d399; }
+      .mobile-bar button {
+        min-height: 44px;
+        padding: 0 14px;
+        border-radius: 12px;
+        background: #d97706;
+        font-size: 13px;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+
+      body #toast {
+        left: 16px; right: 16px;
+        bottom: calc(92px + env(safe-area-inset-bottom));
+      }
+      body #result-card { scroll-margin-top: 12px; }
+
+      /* Áreas de toque maiores */
+      body input[type="range"] { height: 8px; margin: 10px 0; }
+      body input[type="range"]::-webkit-slider-thumb { width: 28px; height: 28px; }
+      body input[type="range"]::-moz-range-thumb { width: 28px; height: 28px; }
+      body #round-price-toggle { width: 20px; height: 20px; }
+    }
+
+    /* Celular */
+    @media (max-width: 639.98px) {
+      /* Cabeçalho rola junto com a página para liberar tela */
+      body .app-header { position: static; }
+      body .app-header p { display: none; }
+      body .header-actions { align-self: stretch; }
+      body .header-actions button { flex: 1; justify-content: center; min-height: 44px; }
+
+      body main { padding: 16px 12px; }
+      body main section > div:last-child { padding: 12px; }
+
+      /* Subtotal em uma linha própria, alinhado nas pontas */
+      body .section-subtotal {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        text-align: left;
+      }
+
+      /* Ingredientes: 2 colunas, para os números não serem cortados */
+      body .ing-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      body .ing-fields > div { min-width: 0; }
+      body .ing-fields > div:last-child { grid-column: 1 / -1; }
+      body .ing-fields input,
+      body .ing-fields select,
+      body .ing-row > div:first-child input { min-height: 44px; }
+      body .ing-fields input { min-width: 0; }
+      body .ing-fields select { flex-shrink: 0; min-width: 58px; }
+      body .ing-row button {
+        width: 44px; height: 44px;
+        display: flex; align-items: center; justify-content: center;
+      }
+
+      /* Gás, energia, mão de obra e custos fixos: 2 campos por linha */
+      body .field-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; }
+      body .field-grid.odd > div:last-child { grid-column: 1 / -1; }
+      body .field-grid input { min-height: 44px; }
+      body #packaging-cost,
+      body #profit-margin-input,
+      body #sales-fee-input,
+      body #recipe-name { min-height: 44px; }
+
+      /* Atalhos de taxa em grade 2 x 2 */
+      body .fee-presets { display: grid; grid-template-columns: 1fr 1fr; }
+      body .fee-presets > span { grid-column: 1 / -1; }
+      body .fee-presets button { min-height: 44px; }
+
+      body #result-card { padding: 20px 16px; }
+      body #composition-card { padding: 20px 16px; }
+      body #result-card > div:nth-child(2) { flex-wrap: wrap; }
+      body #result-card label { white-space: nowrap; min-height: 36px; }
+    }
+
+    /* Tablet e computador: coluna "Qtd. Pacote" com largura suficiente */
+    @media (min-width: 640px) {
+      body .ing-head,
+      body .ing-row { grid-template-columns: minmax(0, 1fr) 76px 120px 76px 108px; }
+      body .ing-head > div,
+      body .ing-row > div,
+      body .ing-fields > div { grid-column: auto; min-width: 0; }
+      body .ing-fields input { min-width: 0; }
+      body .ing-fields select { flex-shrink: 0; width: 48px; }
+    }
+
+    /* Telas bem estreitas (até 359px) */
+    @media (max-width: 359.98px) {
+      body .ing-fields { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+      body .metrics-grid { grid-template-columns: 1fr 1fr; }
+      body .metrics-grid > div:last-child { grid-column: 1 / -1; }
+      body .mobile-bar .profit { display: none; }
+    }
+  </style>
+  <!-- Tailwind 3 já compilado e embutido: o layout não depende de internet -->
+  <style>*,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.19 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:Inter,-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.container{width:100%}@media (min-width:640px){.container{max-width:640px}}@media (min-width:768px){.container{max-width:768px}}@media (min-width:1024px){.container{max-width:1024px}}@media (min-width:1280px){.container{max-width:1280px}}@media (min-width:1536px){.container{max-width:1536px}}.pointer-events-none{pointer-events:none}.static{position:static}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0}.-right-12{right:-3rem}.-top-12{top:-3rem}.bottom-5{bottom:1.25rem}.left-3{left:.75rem}.right-5{right:1.25rem}.top-0{top:0}.top-1\/2{top:50%}.z-30{z-index:30}.z-50{z-index:50}.col-span-2{grid-column:span 2/span 2}.col-span-4{grid-column:span 4/span 4}.mx-auto{margin-left:auto;margin-right:auto}.my-2{margin-top:.5rem;margin-bottom:.5rem}.mb-0\.5{margin-bottom:.125rem}.mb-1{margin-bottom:.25rem}.mb-1\.5{margin-bottom:.375rem}.mb-2{margin-bottom:.5rem}.mb-3{margin-bottom:.75rem}.mb-4{margin-bottom:1rem}.mb-5{margin-bottom:1.25rem}.mr-1{margin-right:.25rem}.mt-0\.5{margin-top:.125rem}.mt-1{margin-top:.25rem}.mt-2{margin-top:.5rem}.mt-2\.5{margin-top:.625rem}.mt-3{margin-top:.75rem}.mt-4{margin-top:1rem}.mt-5{margin-top:1.25rem}.block{display:block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-11{height:2.75rem}.h-2\.5{height:.625rem}.h-4{height:1rem}.h-40{height:10rem}.h-44{height:11rem}.h-6{height:1.5rem}.h-7{height:1.75rem}.h-full{height:100%}.w-11{width:2.75rem}.w-2\.5{width:.625rem}.w-20{width:5rem}.w-4{width:1rem}.w-40{width:10rem}.w-44{width:11rem}.w-6{width:1.5rem}.w-7{width:1.75rem}.w-full{width:100%}.min-w-0{min-width:0}.max-w-7xl{max-width:80rem}.flex-shrink{flex-shrink:1}.shrink-0{flex-shrink:0}.-translate-y-1\/2{--tw-translate-y:-50%}.-translate-y-1\/2,.translate-y-20{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.translate-y-20{--tw-translate-y:5rem}.-rotate-90{--tw-rotate:-90deg}.-rotate-90,.transform{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;-moz-user-select:none;user-select:none}.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.items-baseline{align-items:baseline}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1\.5{gap:.375rem}.gap-2{gap:.5rem}.gap-2\.5{gap:.625rem}.gap-3{gap:.75rem}.gap-6{gap:1.5rem}.space-y-2\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.625rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.625rem*var(--tw-space-y-reverse))}.space-y-5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem*var(--tw-space-y-reverse))}.space-y-6>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem*var(--tw-space-y-reverse))}.self-end{align-self:flex-end}.overflow-hidden,.truncate{overflow:hidden}.truncate{text-overflow:ellipsis}.truncate,.whitespace-nowrap{white-space:nowrap}.rounded{border-radius:.25rem}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:.5rem}.rounded-xl{border-radius:.75rem}.rounded-l-lg{border-top-left-radius:.5rem;border-bottom-left-radius:.5rem}.rounded-r-lg{border-top-right-radius:.5rem;border-bottom-right-radius:.5rem}.border{border-width:1px}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-r-0{border-right-width:0}.border-t{border-top-width:1px}.border-dashed{border-style:dashed}.border-amber-300{--tw-border-opacity:1;border-color:rgb(252 211 77/var(--tw-border-opacity,1))}.border-amber-600{--tw-border-opacity:1;border-color:rgb(217 119 6/var(--tw-border-opacity,1))}.border-emerald-200{--tw-border-opacity:1;border-color:rgb(167 243 208/var(--tw-border-opacity,1))}.border-emerald-500\/25{border-color:rgba(16,185,129,.25)}.border-rose-200{--tw-border-opacity:1;border-color:rgb(254 205 211/var(--tw-border-opacity,1))}.border-stone-100{--tw-border-opacity:1;border-color:rgb(245 245 244/var(--tw-border-opacity,1))}.border-stone-200{--tw-border-opacity:1;border-color:rgb(231 229 228/var(--tw-border-opacity,1))}.border-stone-200\/60{border-color:hsla(20,6%,90%,.6)}.border-stone-200\/70{border-color:hsla(20,6%,90%,.7)}.border-stone-200\/80{border-color:hsla(20,6%,90%,.8)}.border-stone-600{--tw-border-opacity:1;border-color:rgb(87 83 78/var(--tw-border-opacity,1))}.border-stone-700{--tw-border-opacity:1;border-color:rgb(68 64 60/var(--tw-border-opacity,1))}.border-stone-700\/80{border-color:rgba(68,64,60,.8)}.border-white\/10{border-color:hsla(0,0%,100%,.1)}.bg-amber-100{--tw-bg-opacity:1;background-color:rgb(254 243 199/var(--tw-bg-opacity,1))}.bg-amber-50\/60{background-color:rgba(255,251,235,.6)}.bg-amber-500\/15{background-color:rgba(245,158,11,.15)}.bg-amber-500\/20{background-color:rgba(245,158,11,.2)}.bg-amber-600{--tw-bg-opacity:1;background-color:rgb(217 119 6/var(--tw-bg-opacity,1))}.bg-emerald-100{--tw-bg-opacity:1;background-color:rgb(209 250 229/var(--tw-bg-opacity,1))}.bg-emerald-50{--tw-bg-opacity:1;background-color:rgb(236 253 245/var(--tw-bg-opacity,1))}.bg-emerald-500\/15{background-color:rgba(16,185,129,.15)}.bg-emerald-500\/20{background-color:rgba(16,185,129,.2)}.bg-indigo-100{--tw-bg-opacity:1;background-color:rgb(224 231 255/var(--tw-bg-opacity,1))}.bg-indigo-100\/80{background-color:rgba(224,231,255,.8)}.bg-orange-100{--tw-bg-opacity:1;background-color:rgb(255 237 213/var(--tw-bg-opacity,1))}.bg-orange-100\/80{background-color:rgba(255,237,213,.8)}.bg-orange-500{--tw-bg-opacity:1;background-color:rgb(249 115 22/var(--tw-bg-opacity,1))}.bg-purple-100\/80{background-color:rgba(243,232,255,.8)}.bg-rose-50{--tw-bg-opacity:1;background-color:rgb(255 241 242/var(--tw-bg-opacity,1))}.bg-sky-100\/80{background-color:rgba(224,242,254,.8)}.bg-sky-500{--tw-bg-opacity:1;background-color:rgb(14 165 233/var(--tw-bg-opacity,1))}.bg-stone-100{--tw-bg-opacity:1;background-color:rgb(245 245 244/var(--tw-bg-opacity,1))}.bg-stone-50{--tw-bg-opacity:1;background-color:rgb(250 250 249/var(--tw-bg-opacity,1))}.bg-stone-50\/80{background-color:hsla(60,9%,98%,.8)}.bg-stone-50\/90{background-color:hsla(60,9%,98%,.9)}.bg-stone-700{--tw-bg-opacity:1;background-color:rgb(68 64 60/var(--tw-bg-opacity,1))}.bg-stone-900{--tw-bg-opacity:1;background-color:rgb(28 25 23/var(--tw-bg-opacity,1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1))}.bg-white\/10{background-color:hsla(0,0%,100%,.1)}.bg-white\/5{background-color:hsla(0,0%,100%,.05)}.bg-gradient-to-br{background-image:linear-gradient(to bottom right,var(--tw-gradient-stops))}.bg-gradient-to-r{background-image:linear-gradient(to right,var(--tw-gradient-stops))}.from-amber-400{--tw-gradient-from:#fbbf24 var(--tw-gradient-from-position);--tw-gradient-to:rgba(251,191,36,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-amber-50\/70{--tw-gradient-from:rgba(255,251,235,.7) var(--tw-gradient-from-position);--tw-gradient-to:rgba(255,251,235,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-emerald-50\/70{--tw-gradient-from:rgba(236,253,245,.7) var(--tw-gradient-from-position);--tw-gradient-to:rgba(236,253,245,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-indigo-50\/60{--tw-gradient-from:rgba(238,242,255,.6) var(--tw-gradient-from-position);--tw-gradient-to:rgba(238,242,255,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-orange-50\/60{--tw-gradient-from:rgba(255,247,237,.6) var(--tw-gradient-from-position);--tw-gradient-to:rgba(255,247,237,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-stone-900{--tw-gradient-from:#1c1917 var(--tw-gradient-from-position);--tw-gradient-to:rgba(28,25,23,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.via-stone-900{--tw-gradient-to:rgba(28,25,23,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),#1c1917 var(--tw-gradient-via-position),var(--tw-gradient-to)}.to-orange-500{--tw-gradient-to:#f97316 var(--tw-gradient-to-position)}.to-stone-800{--tw-gradient-to:#292524 var(--tw-gradient-to-position)}.to-transparent{--tw-gradient-to:transparent var(--tw-gradient-to-position)}.p-1\.5{padding:.375rem}.p-2\.5{padding:.625rem}.p-3{padding:.75rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.px-1{padding-left:.25rem;padding-right:.25rem}.px-2{padding-left:.5rem;padding-right:.5rem}.px-2\.5{padding-left:.625rem;padding-right:.625rem}.px-3{padding-left:.75rem;padding-right:.75rem}.px-3\.5{padding-left:.875rem;padding-right:.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.py-0\.5{padding-top:.125rem;padding-bottom:.125rem}.py-1{padding-top:.25rem;padding-bottom:.25rem}.py-1\.5{padding-top:.375rem;padding-bottom:.375rem}.py-2{padding-top:.5rem;padding-bottom:.5rem}.py-2\.5{padding-top:.625rem;padding-bottom:.625rem}.py-3{padding-top:.75rem;padding-bottom:.75rem}.py-4{padding-top:1rem;padding-bottom:1rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.pb-2{padding-bottom:.5rem}.pl-8{padding-left:2rem}.pr-3{padding-right:.75rem}.pt-1{padding-top:.25rem}.pt-4{padding-top:1rem}.text-center{text-align:center}.text-right{text-align:right}.font-display{font-family:Plus Jakarta Sans,-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif}.text-4xl{font-size:2.25rem;line-height:2.5rem}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:.875rem;line-height:1.25rem}.text-xs{font-size:.75rem;line-height:1rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-relaxed{line-height:1.625}.leading-tight{line-height:1.25}.tracking-tight{letter-spacing:-.025em}.tracking-wider{letter-spacing:.05em}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77/var(--tw-text-opacity,1))}.text-amber-400{--tw-text-opacity:1;color:rgb(251 191 36/var(--tw-text-opacity,1))}.text-amber-500{--tw-text-opacity:1;color:rgb(245 158 11/var(--tw-text-opacity,1))}.text-amber-700{--tw-text-opacity:1;color:rgb(180 83 9/var(--tw-text-opacity,1))}.text-amber-800{--tw-text-opacity:1;color:rgb(146 64 14/var(--tw-text-opacity,1))}.text-emerald-300{--tw-text-opacity:1;color:rgb(110 231 183/var(--tw-text-opacity,1))}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153/var(--tw-text-opacity,1))}.text-emerald-700{--tw-text-opacity:1;color:rgb(4 120 87/var(--tw-text-opacity,1))}.text-indigo-700{--tw-text-opacity:1;color:rgb(67 56 202/var(--tw-text-opacity,1))}.text-orange-700{--tw-text-opacity:1;color:rgb(194 65 12/var(--tw-text-opacity,1))}.text-purple-700{--tw-text-opacity:1;color:rgb(126 34 206/var(--tw-text-opacity,1))}.text-rose-600{--tw-text-opacity:1;color:rgb(225 29 72/var(--tw-text-opacity,1))}.text-rose-700{--tw-text-opacity:1;color:rgb(190 18 60/var(--tw-text-opacity,1))}.text-sky-700{--tw-text-opacity:1;color:rgb(3 105 161/var(--tw-text-opacity,1))}.text-stone-100{--tw-text-opacity:1;color:rgb(245 245 244/var(--tw-text-opacity,1))}.text-stone-200{--tw-text-opacity:1;color:rgb(231 229 228/var(--tw-text-opacity,1))}.text-stone-400{--tw-text-opacity:1;color:rgb(168 162 158/var(--tw-text-opacity,1))}.text-stone-500{--tw-text-opacity:1;color:rgb(120 113 108/var(--tw-text-opacity,1))}.text-stone-600{--tw-text-opacity:1;color:rgb(87 83 78/var(--tw-text-opacity,1))}.text-stone-700{--tw-text-opacity:1;color:rgb(68 64 60/var(--tw-text-opacity,1))}.text-stone-800{--tw-text-opacity:1;color:rgb(41 37 36/var(--tw-text-opacity,1))}.text-stone-900{--tw-text-opacity:1;color:rgb(28 25 23/var(--tw-text-opacity,1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.opacity-0{opacity:0}.shadow-md{--tw-shadow:0 4px 6px -1px rgba(0,0,0,.1),0 2px 4px -2px rgba(0,0,0,.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color),0 2px 4px -2px var(--tw-shadow-color)}.shadow-md,.shadow-sm{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgba(0,0,0,.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgba(0,0,0,.1),0 8px 10px -6px rgba(0,0,0,.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color),0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-amber-500\/20{--tw-shadow-color:rgba(245,158,11,.2);--tw-shadow:var(--tw-shadow-colored)}.shadow-amber-600\/20{--tw-shadow-color:rgba(217,119,6,.2);--tw-shadow:var(--tw-shadow-colored)}.outline{outline-style:solid}.blur-2xl{--tw-blur:blur(40px)}.blur-2xl,.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,-webkit-backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter,-webkit-backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.duration-300{transition-duration:.3s}.selection\:bg-amber-200 ::-moz-selection{--tw-bg-opacity:1;background-color:rgb(253 230 138/var(--tw-bg-opacity,1))}.selection\:bg-amber-200 ::selection{--tw-bg-opacity:1;background-color:rgb(253 230 138/var(--tw-bg-opacity,1))}.selection\:text-amber-900 ::-moz-selection{--tw-text-opacity:1;color:rgb(120 53 15/var(--tw-text-opacity,1))}.selection\:text-amber-900 ::selection{--tw-text-opacity:1;color:rgb(120 53 15/var(--tw-text-opacity,1))}.selection\:bg-amber-200::-moz-selection{--tw-bg-opacity:1;background-color:rgb(253 230 138/var(--tw-bg-opacity,1))}.selection\:bg-amber-200::selection{--tw-bg-opacity:1;background-color:rgb(253 230 138/var(--tw-bg-opacity,1))}.selection\:text-amber-900::-moz-selection{--tw-text-opacity:1;color:rgb(120 53 15/var(--tw-text-opacity,1))}.selection\:text-amber-900::selection{--tw-text-opacity:1;color:rgb(120 53 15/var(--tw-text-opacity,1))}.hover\:border-amber-400:hover{--tw-border-opacity:1;border-color:rgb(251 191 36/var(--tw-border-opacity,1))}.hover\:bg-amber-50:hover{--tw-bg-opacity:1;background-color:rgb(255 251 235/var(--tw-bg-opacity,1))}.hover\:bg-amber-700:hover{--tw-bg-opacity:1;background-color:rgb(180 83 9/var(--tw-bg-opacity,1))}.hover\:bg-rose-50:hover{--tw-bg-opacity:1;background-color:rgb(255 241 242/var(--tw-bg-opacity,1))}.hover\:bg-stone-100:hover{--tw-bg-opacity:1;background-color:rgb(245 245 244/var(--tw-bg-opacity,1))}.hover\:bg-stone-100\/70:hover{background-color:hsla(60,5%,96%,.7)}.hover\:bg-stone-200:hover{--tw-bg-opacity:1;background-color:rgb(231 229 228/var(--tw-bg-opacity,1))}.hover\:bg-white\/15:hover{background-color:hsla(0,0%,100%,.15)}.hover\:text-rose-600:hover{--tw-text-opacity:1;color:rgb(225 29 72/var(--tw-text-opacity,1))}.focus\:border-amber-500:focus{--tw-border-opacity:1;border-color:rgb(245 158 11/var(--tw-border-opacity,1))}.focus\:border-emerald-500:focus{--tw-border-opacity:1;border-color:rgb(16 185 129/var(--tw-border-opacity,1))}.focus\:border-rose-500:focus{--tw-border-opacity:1;border-color:rgb(244 63 94/var(--tw-border-opacity,1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.focus\:ring-0:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(var(--tw-ring-offset-width)) var(--tw-ring-color)}.focus\:ring-0:focus,.focus\:ring-2:focus{box-shadow:var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow,0 0 #0000)}.focus\:ring-2:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color)}.focus\:ring-amber-500\/30:focus{--tw-ring-color:rgba(245,158,11,.3)}.focus\:ring-emerald-500\/30:focus{--tw-ring-color:rgba(16,185,129,.3)}.focus\:ring-rose-500\/30:focus{--tw-ring-color:rgba(244,63,94,.3)}.active\:scale-\[0\.99\]:active{--tw-scale-x:0.99;--tw-scale-y:0.99;transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@media (min-width:640px){.sm\:col-span-2{grid-column:span 2/span 2}.sm\:col-span-4{grid-column:span 4/span 4}.sm\:grid{display:grid}.sm\:contents{display:contents}.sm\:hidden{display:none}.sm\:w-40{width:10rem}.sm\:grid-cols-12{grid-template-columns:repeat(12,minmax(0,1fr))}.sm\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.sm\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.sm\:flex-row{flex-direction:row}.sm\:items-center{align-items:center}.sm\:justify-end{justify-content:flex-end}.sm\:justify-between{justify-content:space-between}.sm\:self-auto{align-self:auto}.sm\:border-t-0{border-top-width:0}.sm\:p-2{padding:.5rem}.sm\:p-5{padding:1.25rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:py-8{padding-top:2rem;padding-bottom:2rem}.sm\:pt-0{padding-top:0}.sm\:text-5xl{font-size:3rem;line-height:1}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:.875rem;line-height:1.25rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}}@media (min-width:1024px){.lg\:sticky{position:sticky}.lg\:top-24{top:6rem}.lg\:col-span-5{grid-column:span 5/span 5}.lg\:col-span-7{grid-column:span 7/span 7}.lg\:grid-cols-12{grid-template-columns:repeat(12,minmax(0,1fr))}.lg\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.lg\:gap-8{gap:2rem}.lg\:px-8{padding-left:2rem;padding-right:2rem}}</style>
+</head>
+<body class="bg-stone-50 text-stone-800 antialiased selection:bg-amber-200 selection:text-amber-900">
+
+  <!-- Toast de Notificação (Substitui alert()) -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="bg-stone-900 text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-3 text-sm font-medium border border-stone-700">
+      <span id="toast-icon" class="flex items-center justify-center w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+      </span>
+      <span id="toast-message">Resumo copiado para a área de transferência!</span>
+    </div>
+  </div>
+
+  <!-- Cabeçalho -->
+  <header class="app-header bg-white border-b border-stone-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-white shadow-md shadow-amber-500/20 shrink-0">
+          <!-- Ícone SVG de Bolo / Confeitaria -->
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 15.546c-.523 0-1.046.151-1.5.454a2.704 2.704 0 01-3 0 2.704 2.704 0 00-3 0 2.704 2.704 0 01-3 0 2.704 2.704 0 00-3 0 2.704 2.704 0 01-3 0 2.701 2.701 0 00-1.5-.454M9 6v2m3-2v2m3-2v2M9 3h.01M12 3h.01M15 3h.01M21 21v-7a2 2 0 00-2-2H5a2 2 0 00-2 2v7h18zm-3-9v-2a2 2 0 00-2-2H8a2 2 0 00-2 2v2h12z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-display text-lg sm:text-xl font-extrabold text-stone-900 tracking-tight leading-tight">
+            Precificação de Bolo Caseiro
+          </h1>
+          <p class="text-xs sm:text-sm text-stone-500">
+            Simulador completo de custos, gás, energia, mão de obra e margem real
+          </p>
+        </div>
+      </div>
+
+      <!-- Ações Rápidas no Topo -->
+      <div class="header-actions flex items-center gap-2 self-end sm:self-auto">
+        <button type="button" onclick="resetDefaults()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-stone-600 bg-stone-100 hover:bg-stone-200 active:scale-[0.99] transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          Restaurar Padrão
+        </button>
+        <button type="button" onclick="copySummary()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white bg-amber-600 hover:bg-amber-700 shadow-sm shadow-amber-600/20 active:scale-[0.99] transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
+          Copiar Resumo
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Conteúdo Principal em 2 Colunas no Desktop -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+
+      <!-- COLUNA ESQUERDA: Parâmetros Editáveis (7 colunas no desktop) -->
+      <div class="lg:col-span-7 space-y-6">
+
+        <!-- Nome da Receita / Identificação -->
+        <div class="bg-white rounded-2xl border border-stone-200/80 shadow-sm p-5">
+          <label for="recipe-name" class="block text-xs font-semibold uppercase tracking-wider text-stone-400 mb-1.5">Identificação da Receita</label>
+          <input id="recipe-name" type="text" value="Bolo de Laranja Caseiro (Médio - Aro 22 cm)" oninput="recalculate()"
+            class="w-full text-base sm:text-lg font-display font-bold text-stone-900 bg-stone-50 border border-stone-200 rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 transition" />
+        </div>
+
+        <!-- SEÇÃO 1: INGREDIENTES -->
+        <section class="bg-white rounded-2xl border border-stone-200/80 shadow-sm overflow-hidden">
+          <div class="px-5 py-4 border-b border-stone-100 flex flex-wrap items-center justify-between gap-2 bg-gradient-to-r from-amber-50/70 to-transparent">
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-700 font-display font-bold text-sm flex items-center justify-center">1</span>
+              <div>
+                <h2 class="font-display font-bold text-stone-900 text-base">Ingredientes da Receita</h2>
+                <p class="text-xs text-stone-500">Informe o valor do pacote fechado e a quantidade usada no bolo</p>
+              </div>
+            </div>
+            <div class="section-subtotal text-right">
+              <span class="text-xs text-stone-500 block">Subtotal Ingredientes</span>
+              <span id="subtotal-ingredients-badge" class="font-display font-bold text-amber-700 text-base">R$ 9,50</span>
+            </div>
+          </div>
+
+          <div class="p-4 sm:p-5">
+            <!-- Cabeçalho da Tabela (Desktop) -->
+            <div class="ing-head hidden sm:grid sm:grid-cols-12 gap-2 text-[11px] font-semibold uppercase tracking-wider text-stone-400 px-2 pb-2">
+              <div class="col-span-4">Ingrediente</div>
+              <div class="col-span-2 text-right">Preço Pacote</div>
+              <div class="col-span-2 text-right">Qtd. Pacote</div>
+              <div class="col-span-2 text-right">Qtd. Usada</div>
+              <div class="col-span-2 text-right">Custo / Ação</div>
+            </div>
+
+            <!-- Lista Dinâmica de Ingredientes -->
+            <div id="ingredients-list" class="space-y-2.5">
+              <!-- Renderizado via JS -->
+            </div>
+
+            <!-- Botão Adicionar Ingrediente -->
+            <button type="button" onclick="addIngredient()"
+              class="mt-4 w-full py-2.5 px-4 rounded-xl border-2 border-dashed border-amber-300 text-amber-700 hover:bg-amber-50 hover:border-amber-400 font-semibold text-sm flex items-center justify-center gap-2 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+              Adicionar Novo Ingrediente
+            </button>
+          </div>
+        </section>
+
+        <!-- SEÇÃO 2: GÁS E ENERGIA ELÉTRICA -->
+        <section class="bg-white rounded-2xl border border-stone-200/80 shadow-sm overflow-hidden">
+          <div class="px-5 py-4 border-b border-stone-100 flex flex-wrap items-center justify-between gap-2 bg-gradient-to-r from-orange-50/60 to-transparent">
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-lg bg-orange-100 text-orange-700 font-display font-bold text-sm flex items-center justify-center">2</span>
+              <div>
+                <h2 class="font-display font-bold text-stone-900 text-base">Gás e Energia Elétrica</h2>
+                <p class="text-xs text-stone-500">Consumo proporcional do forno e dos eletrodomésticos</p>
+              </div>
+            </div>
+            <div class="section-subtotal text-right">
+              <span class="text-xs text-stone-500 block">Subtotal Gás + Energia</span>
+              <span id="subtotal-utilities-badge" class="font-display font-bold text-orange-700 text-base">R$ 1,18</span>
+            </div>
+          </div>
+
+          <div class="p-5 space-y-6">
+            <!-- Subbloco Gás -->
+            <div class="bg-stone-50/80 rounded-xl p-4 border border-stone-200/70">
+              <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-orange-500"></span>
+                  <h3 class="font-semibold text-sm text-stone-800">Gás de Cozinha (Botijão P13 = 13 kg)</h3>
+                </div>
+                <span id="gas-cost-display" class="text-sm font-bold text-orange-700 bg-orange-100/80 px-2.5 py-0.5 rounded-lg">R$ 1,13</span>
+              </div>
+
+              <div class="field-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <div>
+                  <label for="gas-price" class="block text-xs font-medium text-stone-600 mb-1">Botijão P13 (R$)</label>
+                  <input id="gas-price" type="number" step="0.5" min="0" value="117.00" oninput="recalculate()"
+                    class="w-full rounded-xl border border-stone-200 bg-white px-3 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500" />
+                </div>
+                <div>
+                  <label for="gas-consumption" class="block text-xs font-medium text-stone-600 mb-1">Consumo forno (kg/h)</label>
+                  <input id="gas-consumption" type="number" step="0.01" min="0" value="0.15" oninput="recalculate()"
+                    class="w-full rounded-xl border border-stone-200 bg-white px-3 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500" />
+                </div>
+                <div>
+                  <label for="gas-minutes" class="block text-xs font-medium text-stone-600 mb-1">Tempo forno (min)</label>
+                  <input id="gas-minutes" type="number" step="1" min="0" value="50" oninput="recalculate()"
+                    class="w-full rounded-xl border border-stone-200 bg-white px-3 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500" />
+                </div>
+                <div>
+                  <label for="cakes-per-batch" class="block text-xs font-medium text-stone-600 mb-1">Bolos na fornada</label>
+                  <input id="cakes-per-batch" type="number" step="1" min="1" value="1" oninput="recalculate()"
+                    class="w-full rounded-xl border border-stone-200 bg-white px-3 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500" />
+                </div>
+              </div>
+              <p id="gas-formula-hint" class="text-[11px] text-stone-500 mt-2.5">
+                R$ 9,00/kg × 0,15 kg/h = R$ 1,35/hora · 50 min ÷ 1 bolo
+              </p>
+            </div>
+
+            <!-- Subbloco Energia -->
+            <div class="bg-stone-50/80 rounded-xl p-4 border border-stone-200/70">
+              <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>
+                  <h3 class="font-semibold text-sm text-stone-800">Energia Elétrica (Liquidificador / Batedeira / Forno Elétrico)</h3>
+                </div>
+                <span id="energy-cost-display" class="text-sm font-bold text-sky-700 bg-sky-100/80 px-2.5 py-0.5 rounded-lg">R$ 0,06</span>
+              </div>
+
+              <div class="field-grid odd grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label for="energy-watts" class="block text-xs font-medium text-stone-600 mb-1">Potência (Watts)</label>
+                  <input id="energy-watts" type="number" step="10" min="0" value="600" oninput="recalculate()"
+                    class="w-full rounded-xl border border-stone-200 bg-white px-3 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500" />
+                </div>
+                <div>
+                  <label for="energy-minutes" class="block text-xs font-medium text-stone-600 mb-1">Tempo de uso (min)</label>
+                  <input id="energy-minutes" type="number" step="1" min="0" value="6" oninput="recalculate()"
+                    class="w-full rounded-xl border border-stone-200 bg-white px-3 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500" />
+                </div>
+                <div>
+                  <label for="energy-tariff" class="block text-xs font-medium text-stone-600 mb-1">Tarifa kWh (R$)</label>
+                  <input id="energy-tariff" type="number" step="0.01" min="0" value="0.95" oninput="recalculate()"
+                    class="w-full rounded-xl border border-stone-200 bg-white px-3 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500" />
+                </div>
+              </div>
+              <p id="energy-formula-hint" class="text-[11px] text-stone-500 mt-2.5">
+                Consumo: 0,060 kWh × R$ 0,95/kWh (Dica: para forno elétrico de 2000 W por 50 min, ajuste acima)
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- SEÇÃO 3: EMBALAGEM, MÃO DE OBRA E CUSTOS FIXOS -->
+        <section class="bg-white rounded-2xl border border-stone-200/80 shadow-sm overflow-hidden">
+          <div class="px-5 py-4 border-b border-stone-100 flex flex-wrap items-center justify-between gap-2 bg-gradient-to-r from-indigo-50/60 to-transparent">
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-700 font-display font-bold text-sm flex items-center justify-center">3</span>
+              <div>
+                <h2 class="font-display font-bold text-stone-900 text-base">Embalagem, Mão de Obra e Custos Fixos</h2>
+                <p class="text-xs text-stone-500">Valorização do seu tempo e rateio das despesas mensais</p>
+              </div>
+            </div>
+            <div class="section-subtotal text-right">
+              <span class="text-xs text-stone-500 block">Subtotal Operacional</span>
+              <span id="subtotal-operational-badge" class="font-display font-bold text-indigo-700 text-base">R$ 16,50</span>
+            </div>
+          </div>
+
+          <div class="p-5 space-y-5">
+            <!-- Embalagem -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-stone-50/80 p-4 rounded-xl border border-stone-200/70">
+              <div>
+                <label for="packaging-cost" class="font-semibold text-sm text-stone-800 block">Embalagem Unitária (Forma + Tampa + Etiqueta)</label>
+                <span class="text-xs text-stone-500">Custo direto de embalagem para entregar 1 bolo</span>
+              </div>
+              <div class="w-full sm:w-40">
+                <div class="relative">
+                  <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-stone-400">R$</span>
+                  <input id="packaging-cost" type="number" step="0.10" min="0" value="2.50" oninput="recalculate()"
+                    class="w-full rounded-xl border border-stone-200 bg-white pl-8 pr-3 py-2 text-sm font-semibold text-right focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Mão de Obra -->
+            <div class="bg-stone-50/80 p-4 rounded-xl border border-stone-200/70">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div>
+                  <h3 class="font-semibold text-sm text-stone-800">Sua Mão de Obra (Pró-labore)</h3>
+                  <p class="text-xs text-stone-500">Valor/hora calculado: <strong id="hourly-rate-display" class="text-indigo-700">R$ 22,00/h</strong></p>
+                </div>
+                <span id="labor-cost-display" class="text-sm font-bold text-indigo-700 bg-indigo-100/80 px-2.5 py-0.5 rounded-lg">R$ 11,00 / bolo</span>
+              </div>
+
+              <div class="field-grid odd grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label for="monthly-salary" class="block text-xs font-medium text-stone-600 mb-1">Ganho mensal desejado (R$)</label>
+                  <input id="monthly-salary" type="number" step="50" min="0" value="2640" oninput="recalculate()"
+                    class="w-full rounded-xl border border-stone-200 bg-white px-3 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500" />
+                </div>
+                <div>
+                  <label for="monthly-hours" class="block text-xs font-medium text-stone-600 mb-1">Horas trabalhadas/mês</label>
+                  <input id="monthly-hours" type="number" step="1" min="1" value="120" oninput="recalculate()"
+                    class="w-full rounded-xl border border-stone-200 bg-white px-3 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500" />
+                </div>
+                <div>
+                  <label for="active-minutes" class="block text-xs font-medium text-stone-600 mb-1">Tempo ativo/bolo (min)</label>
+                  <input id="active-minutes" type="number" step="1" min="0" value="30" oninput="recalculate()"
+                    class="w-full rounded-xl border border-stone-200 bg-white px-3 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Custos Fixos -->
+            <div class="bg-stone-50/80 p-4 rounded-xl border border-stone-200/70">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div>
+                  <h3 class="font-semibold text-sm text-stone-800">Rateio de Custos Fixos Mensais</h3>
+                  <p class="text-xs text-stone-500">Água, detergente, esponja, internet, MEI, aluguel etc.</p>
+                </div>
+                <span id="fixed-cost-display" class="text-sm font-bold text-purple-700 bg-purple-100/80 px-2.5 py-0.5 rounded-lg">R$ 3,00 / bolo</span>
+              </div>
+
+              <div class="field-grid grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="monthly-fixed-costs" class="block text-xs font-medium text-stone-600 mb-1">Despesas fixas mensais (R$)</label>
+                  <input id="monthly-fixed-costs" type="number" step="10" min="0" value="300" oninput="recalculate()"
+                    class="w-full rounded-xl border border-stone-200 bg-white px-3 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500" />
+                </div>
+                <div>
+                  <label for="monthly-volume" class="block text-xs font-medium text-stone-600 mb-1">Volume estimado (bolos/mês)</label>
+                  <input id="monthly-volume" type="number" step="1" min="1" value="100" oninput="recalculate()"
+                    class="w-full rounded-xl border border-stone-200 bg-white px-3 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SEÇÃO 4: MARGEM DE LUCRO E TAXAS -->
+        <section class="bg-white rounded-2xl border border-stone-200/80 shadow-sm overflow-hidden">
+          <div class="px-5 py-4 border-b border-stone-100 flex items-center gap-2.5 bg-gradient-to-r from-emerald-50/70 to-transparent">
+            <span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 font-display font-bold text-sm flex items-center justify-center">4</span>
+            <div>
+              <h2 class="font-display font-bold text-stone-900 text-base">Margem de Lucro e Taxas de Venda</h2>
+              <p class="text-xs text-stone-500">Cálculo por dentro (garante o lucro líquido real sobre o preço final)</p>
+            </div>
+          </div>
+
+          <div class="p-5 space-y-6">
+            <!-- Margem de Lucro -->
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <label for="profit-margin-input" class="text-sm font-semibold text-stone-800">Margem de Lucro Líquida Desejada (%)</label>
+                <div class="flex items-center gap-1.5">
+                  <input id="profit-margin-input" type="number" min="0" max="85" step="1" value="30"
+                    oninput="syncSliderFromInput('profit-margin', this.value)"
+                    class="w-20 rounded-xl border border-stone-200 bg-stone-50 px-2.5 py-1.5 text-sm font-bold text-emerald-700 text-right focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500" />
+                  <span class="text-sm font-bold text-stone-500">%</span>
+                </div>
+              </div>
+              <input id="profit-margin-slider" type="range" min="0" max="80" step="1" value="30"
+                oninput="syncInputFromSlider('profit-margin', this.value)" class="w-full" />
+              <div class="flex justify-between text-[11px] text-stone-400 mt-1">
+                <span>0% (Empate)</span>
+                <span>25%</span>
+                <span>35% (Recomendado)</span>
+                <span>50%+</span>
+              </div>
+            </div>
+
+            <!-- Taxas de Venda -->
+            <div class="pt-4 border-t border-stone-100">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <label for="sales-fee-input" class="text-sm font-semibold text-stone-800">Taxas de Pagamento / Aplicativo (%)</label>
+                <div class="flex items-center gap-1.5">
+                  <input id="sales-fee-input" type="number" min="0" max="50" step="0.5" value="0"
+                    oninput="syncSliderFromInput('sales-fee', this.value)"
+                    class="w-20 rounded-xl border border-stone-200 bg-stone-50 px-2.5 py-1.5 text-sm font-bold text-rose-600 text-right focus:outline-none focus:ring-2 focus:ring-rose-500/30 focus:border-rose-500" />
+                  <span class="text-sm font-bold text-stone-500">%</span>
+                </div>
+              </div>
+              <input id="sales-fee-slider" type="range" min="0" max="40" step="0.5" value="0"
+                oninput="syncInputFromSlider('sales-fee', this.value)" class="w-full" />
+
+              <!-- Botões Rápidos de Taxas -->
+              <div class="fee-presets flex flex-wrap items-center gap-2 mt-3">
+                <span class="text-xs text-stone-500 mr-1">Atalhos:</span>
+                <button type="button" onclick="setFeePreset(0)" data-fee="0"
+                  class="fee-preset-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition bg-amber-600 text-white border-amber-600">
+                  Pix / Dinheiro (0%)
+                </button>
+                <button type="button" onclick="setFeePreset(4)" data-fee="4"
+                  class="fee-preset-btn px-3 py-1.5 rounded-xl text-xs font-semibold border border-stone-200 bg-stone-50 text-stone-700 hover:bg-stone-100 transition">
+                  Maquininha (4%)
+                </button>
+                <button type="button" onclick="setFeePreset(15)" data-fee="15"
+                  class="fee-preset-btn px-3 py-1.5 rounded-xl text-xs font-semibold border border-stone-200 bg-stone-50 text-stone-700 hover:bg-stone-100 transition">
+                  iFood / App (15%)
+                </button>
+                <button type="button" onclick="setFeePreset(27)" data-fee="27"
+                  class="fee-preset-btn px-3 py-1.5 rounded-xl text-xs font-semibold border border-stone-200 bg-stone-50 text-stone-700 hover:bg-stone-100 transition">
+                  App + Entrega (27%)
+                </button>
+              </div>
+            </div>
+
+            <!-- Alerta caso Margem + Taxas >= 95% -->
+            <div id="margin-warning" class="hidden rounded-xl bg-rose-50 border border-rose-200 p-3 text-xs text-rose-700 font-medium">
+              Atenção: A soma de Margem + Taxas está muito próxima ou igual a 100%, o que inviabiliza o divisor matemático. Limitamos o divisor para manter o cálculo estável.
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- COLUNA DIREITA: Painel de Resultados em Tempo Real (5 colunas no desktop, sticky) -->
+      <div class="lg:col-span-5 lg:sticky lg:top-24 space-y-6">
+
+        <!-- CARD PRINCIPAL DE PREÇO -->
+        <div id="result-card" class="bg-gradient-to-br from-stone-900 via-stone-900 to-stone-800 text-white rounded-3xl p-6 shadow-xl border border-stone-700/80 relative overflow-hidden">
+          <!-- Detalhe decorativo sutil -->
+          <div class="absolute -right-12 -top-12 w-40 h-40 rounded-full bg-amber-500/15 blur-2xl pointer-events-none"></div>
+
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="text-xs font-semibold uppercase tracking-wider text-amber-400">Preço de Venda Sugerido</span>
+            <label class="inline-flex items-center gap-2 cursor-pointer select-none bg-white/10 hover:bg-white/15 px-3 py-1 rounded-full text-xs font-medium text-stone-200 transition">
+              <input id="round-price-toggle" type="checkbox" onchange="recalculate()" class="rounded text-amber-500 focus:ring-0 bg-stone-700 border-stone-600" />
+              <span>Arredondar (R$ ,00)</span>
+            </label>
+          </div>
+
+          <div class="flex items-baseline gap-3 my-2">
+            <span id="final-price-display" class="font-display text-4xl sm:text-5xl font-extrabold tracking-tight text-white">
+              R$ 38,83
+            </span>
+            <span id="exact-price-sub" class="text-xs text-stone-400 hidden">
+              (Exato: R$ 38,83)
+            </span>
+          </div>
+
+          <p class="text-xs text-stone-400 mb-5">
+            Markup aplicado: <strong id="markup-display" class="text-stone-200">1,43x</strong> sobre o custo total unitário
+          </p>
+
+          <!-- 3 Métricas-Chave -->
+          <div class="metrics-grid grid grid-cols-3 gap-2.5 pt-4 border-t border-white/10">
+            <div class="bg-white/5 rounded-2xl p-3">
+              <span class="text-[11px] text-stone-400 block">Custo Total</span>
+              <span id="total-cost-display" class="font-display font-bold text-base sm:text-lg text-stone-100 mt-0.5 block">R$ 27,18</span>
+            </div>
+            <div class="bg-emerald-500/15 border border-emerald-500/25 rounded-2xl p-3">
+              <span class="text-[11px] text-emerald-300 block">Lucro Líquido</span>
+              <span id="net-profit-display" class="font-display font-bold text-base sm:text-lg text-emerald-400 mt-0.5 block">R$ 11,65</span>
+            </div>
+            <div class="bg-white/5 rounded-2xl p-3">
+              <span class="text-[11px] text-stone-400 block">Ponto Equilíbrio</span>
+              <span id="breakeven-display" class="font-display font-bold text-base sm:text-lg text-amber-300 mt-0.5 block">12 bolos</span>
+            </div>
+          </div>
+
+          <p id="breakeven-hint" class="text-[11px] text-stone-400 mt-3 leading-relaxed">
+            Vendendo <strong class="text-stone-200">12 bolos/mês</strong>, você cobre os R$ 300,00 de custos fixos. A partir do 13º bolo, a margem de contribuição vira lucro líquido.
+          </p>
+        </div>
+
+        <!-- CARD GRÁFICO DE COMPOSIÇÃO DO PREÇO (SVG ROSCA + LEGENDA DETALHADA) -->
+        <div id="composition-card" class="bg-white rounded-3xl border border-stone-200/80 shadow-sm p-6">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="font-display font-bold text-stone-900 text-base">Composição do Preço Final</h3>
+              <p class="text-xs text-stone-500">Para onde vai cada real cobrado do cliente</p>
+            </div>
+            <span id="effective-margin-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+              Lucro real: 30,0%
+            </span>
+          </div>
+
+          <!-- Gráfico SVG Donut + Centro Informativo -->
+          <div class="flex flex-col sm:flex-row items-center gap-6 my-2">
+            <div class="relative w-44 h-44 shrink-0 flex items-center justify-center">
+              <svg id="donut-chart" viewBox="0 0 120 120" class="w-full h-full -rotate-90 transform">
+                <!-- Segmentos renderizados via JS -->
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none px-4">
+                <span class="text-[10px] font-semibold uppercase tracking-wider text-stone-400">Preço Final</span>
+                <span id="donut-center-price" class="font-display font-extrabold text-stone-900 text-base leading-tight">R$ 38,83</span>
+                <span class="text-[10px] text-stone-400">100%</span>
+              </div>
+            </div>
+
+            <!-- Lista Detalhada com Barras de Progresso -->
+            <div id="breakdown-legend" class="w-full space-y-2.5">
+              <!-- Renderizado via JS -->
+            </div>
+          </div>
+
+          <!-- Projeção Mensal Rápida -->
+          <div class="mt-5 pt-4 border-t border-stone-100 bg-amber-50/60 rounded-2xl p-4">
+            <div class="flex items-center justify-between text-xs text-stone-600 mb-1">
+              <span>Projeção no volume estimado (<strong id="proj-volume">100</strong> bolos/mês):</span>
+            </div>
+            <div class="grid grid-cols-2 gap-3 mt-2">
+              <div>
+                <span class="text-[11px] text-stone-500 block">Faturamento Bruto</span>
+                <span id="proj-revenue" class="font-display font-bold text-stone-900 text-sm sm:text-base">R$ 3.883,00</span>
+              </div>
+              <div>
+                <span class="text-[11px] text-stone-500 block">Ganho Total (Salário + Lucro)</span>
+                <span id="proj-total-gain" class="font-display font-bold text-emerald-700 text-sm sm:text-base">R$ 3.805,00</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Barra de preço fixa (só aparece abaixo de 1024px) -->
+  <div id="mobile-bar" class="mobile-bar">
+    <div>
+      <small>Preço sugerido</small>
+      <strong id="mobile-price">R$ 0,00</strong>
+    </div>
+    <div class="profit">
+      <small>Lucro líquido</small>
+      <strong id="mobile-profit">R$ 0,00</strong>
+    </div>
+    <button type="button" onclick="document.getElementById('result-card').scrollIntoView({ behavior: 'smooth' })">Ver detalhes</button>
+  </div>
+
+  <script>
+    // =========================================================================
+    // DADOS INICIAIS (Bolo de Laranja Caseiro Médio)
+    // =========================================================================
+    const DEFAULT_INGREDIENTS = [
+      { id: 1, name: 'Laranjas (3 unid.)', packPrice: 6.00, packQty: 1000, usedQty: 450, unit: 'g' },
+      { id: 2, name: 'Ovos (3 unid.)', packPrice: 24.00, packQty: 30, usedQty: 3, unit: 'un' },
+      { id: 3, name: 'Farinha de trigo', packPrice: 5.50, packQty: 1000, usedQty: 240, unit: 'g' },
+      { id: 4, name: 'Açúcar refinado', packPrice: 4.50, packQty: 1000, usedQty: 270, unit: 'g' },
+      { id: 5, name: 'Óleo de soja/milho', packPrice: 7.20, packQty: 900, usedQty: 120, unit: 'ml' },
+      { id: 6, name: 'Fermento químico', packPrice: 6.00, packQty: 100, usedQty: 15, unit: 'g' },
+    ];
+
+    let ingredients = JSON.parse(JSON.stringify(DEFAULT_INGREDIENTS));
+    let nextIngredientId = 7;
+    let latestCalculation = {};
+
+    // =========================================================================
+    // UTILITÁRIOS DE FORMATAÇÃO
+    // =========================================================================
+    function formatBRL(value) {
+      if (!isFinite(value) || isNaN(value)) value = 0;
+      return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function formatPct(value) {
+      if (!isFinite(value) || isNaN(value)) value = 0;
+      return value.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%';
+    }
+
+    // =========================================================================
+    // RENDERIZAÇÃO E MANIPULAÇÃO DOS INGREDIENTES
+    // =========================================================================
+    function renderIngredients() {
+      const container = document.getElementById('ingredients-list');
+      container.innerHTML = '';
+
+      ingredients.forEach((item) => {
+        const itemCost = item.packQty > 0 ? (item.packPrice / item.packQty) * item.usedQty : 0;
+
+        const row = document.createElement('div');
+        row.className = 'ing-row bg-stone-50/90 hover:bg-stone-100/70 transition rounded-xl p-2.5 sm:p-2 border border-stone-200/70 grid grid-cols-1 sm:grid-cols-12 gap-2 items-center';
+
+        row.innerHTML = `
+          <!-- Nome -->
+          <div class="sm:col-span-4">
+            <label class="sm:hidden text-[10px] font-semibold uppercase text-stone-400 block mb-0.5">Ingrediente</label>
+            <input type="text" value="${escapeHtml(item.name)}" placeholder="Ex: Manteiga"
+              oninput="updateIngredient(${item.id}, 'name', this.value)"
+              class="w-full rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-xs sm:text-sm font-medium text-stone-800 focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500" />
+          </div>
+
+          <!-- Preço do Pacote -->
+          <div class="ing-fields grid grid-cols-3 sm:contents gap-2">
+            <div class="sm:col-span-2">
+              <label class="sm:hidden text-[10px] font-semibold uppercase text-stone-400 block mb-0.5">Pacote (R$)</label>
+              <input type="number" step="0.05" min="0" value="${item.packPrice}"
+                oninput="updateIngredient(${item.id}, 'packPrice', parseFloat(this.value) || 0)"
+                class="w-full rounded-lg border border-stone-200 bg-white px-2 py-1.5 text-xs sm:text-sm text-right font-medium text-stone-800 focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500" />
+            </div>
+
+            <!-- Qtd Total Pacote + Unidade -->
+            <div class="sm:col-span-2">
+              <label class="sm:hidden text-[10px] font-semibold uppercase text-stone-400 block mb-0.5">Total (${item.unit})</label>
+              <div class="flex items-center">
+                <input type="number" step="1" min="0.1" value="${item.packQty}"
+                  oninput="updateIngredient(${item.id}, 'packQty', parseFloat(this.value) || 0)"
+                  class="w-full rounded-l-lg border border-r-0 border-stone-200 bg-white px-2 py-1.5 text-xs sm:text-sm text-right font-medium text-stone-800 focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500" />
+                <select onchange="updateIngredient(${item.id}, 'unit', this.value)"
+                  class="rounded-r-lg border border-stone-200 bg-stone-100 px-1 py-1.5 text-[11px] font-semibold text-stone-600 focus:outline-none">
+                  <option value="g" ${item.unit === 'g' ? 'selected' : ''}>g</option>
+                  <option value="ml" ${item.unit === 'ml' ? 'selected' : ''}>ml</option>
+                  <option value="un" ${item.unit === 'un' ? 'selected' : ''}>un</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Qtd Usada -->
+            <div class="sm:col-span-2">
+              <label class="sm:hidden text-[10px] font-semibold uppercase text-stone-400 block mb-0.5">Usado (${item.unit})</label>
+              <input type="number" step="1" min="0" value="${item.usedQty}"
+                oninput="updateIngredient(${item.id}, 'usedQty', parseFloat(this.value) || 0)"
+                class="w-full rounded-lg border border-stone-200 bg-white px-2 py-1.5 text-xs sm:text-sm text-right font-semibold text-amber-800 focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500" />
+            </div>
+          </div>
+
+          <!-- Custo Proporcional + Remover -->
+          <div class="sm:col-span-2 flex items-center justify-between sm:justify-end gap-2 pt-1 sm:pt-0 border-t sm:border-t-0 border-stone-200/60">
+            <span class="sm:hidden text-xs text-stone-500">Custo na receita:</span>
+            <div class="flex items-center gap-1.5">
+              <span id="ing-cost-${item.id}" class="text-xs sm:text-sm font-bold text-stone-800 whitespace-nowrap">
+                ${formatBRL(itemCost)}
+              </span>
+              <button type="button" onclick="removeIngredient(${item.id})" title="Remover ingrediente"
+                class="p-1.5 rounded-lg text-stone-400 hover:text-rose-600 hover:bg-rose-50 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function updateIngredient(id, field, value) {
+      const idx = ingredients.findIndex(i => i.id === id);
+      if (idx === -1) return;
+      ingredients[idx][field] = value;
+
+      if (field === 'unit') {
+        renderIngredients();
+      } else {
+        const item = ingredients[idx];
+        const itemCost = item.packQty > 0 ? (item.packPrice / item.packQty) * item.usedQty : 0;
+        const costEl = document.getElementById(`ing-cost-${id}`);
+        if (costEl) costEl.textContent = formatBRL(itemCost);
+      }
+      recalculate();
+    }
+
+    function addIngredient() {
+      ingredients.push({
+        id: nextIngredientId++,
+        name: 'Novo ingrediente',
+        packPrice: 5.00,
+        packQty: 1000,
+        usedQty: 100,
+        unit: 'g'
+      });
+      renderIngredients();
+      recalculate();
+    }
+
+    function removeIngredient(id) {
+      if (ingredients.length <= 1) {
+        showToast('Mantenha pelo menos 1 ingrediente na receita.', true);
+        return;
+      }
+      ingredients = ingredients.filter(i => i.id !== id);
+      renderIngredients();
+      recalculate();
+    }
+
+    // =========================================================================
+    // SINCRONIZAÇÃO DE SLIDERS E ATALHOS DE TAXAS
+    // =========================================================================
+    function syncInputFromSlider(prefix, val) {
+      document.getElementById(`${prefix}-input`).value = val;
+      if (prefix === 'sales-fee') highlightFeePreset(parseFloat(val));
+      recalculate();
+    }
+
+    function syncSliderFromInput(prefix, val) {
+      const num = Math.max(0, parseFloat(val) || 0);
+      document.getElementById(`${prefix}-slider`).value = num;
+      if (prefix === 'sales-fee') highlightFeePreset(num);
+      recalculate();
+    }
+
+    function setFeePreset(fee) {
+      document.getElementById('sales-fee-input').value = fee;
+      document.getElementById('sales-fee-slider').value = fee;
+      highlightFeePreset(fee);
+      recalculate();
+    }
+
+    function highlightFeePreset(fee) {
+      document.querySelectorAll('.fee-preset-btn').forEach(btn => {
+        const btnFee = parseFloat(btn.getAttribute('data-fee'));
+        if (btnFee === fee) {
+          btn.className = 'fee-preset-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition bg-amber-600 text-white border-amber-600';
+        } else {
+          btn.className = 'fee-preset-btn px-3 py-1.5 rounded-xl text-xs font-semibold border border-stone-200 bg-stone-50 text-stone-700 hover:bg-stone-100 transition';
+        }
+      });
+    }
+
+    // =========================================================================
+    // MOTOR DE CÁLCULO PRINCIPAL
+    // =========================================================================
+    function recalculate() {
+      // 1. Subtotal de Ingredientes
+      let subtotalIngredients = 0;
+      ingredients.forEach(item => {
+        if (item.packQty > 0) {
+          subtotalIngredients += (item.packPrice / item.packQty) * item.usedQty;
+        }
+      });
+      document.getElementById('subtotal-ingredients-badge').textContent = formatBRL(subtotalIngredients);
+
+      // 2. Gás e Energia
+      const gasPrice = Math.max(0, parseFloat(document.getElementById('gas-price').value) || 0);
+      const gasConsumption = Math.max(0, parseFloat(document.getElementById('gas-consumption').value) || 0);
+      const gasMinutes = Math.max(0, parseFloat(document.getElementById('gas-minutes').value) || 0);
+      const cakesPerBatch = Math.max(1, parseInt(document.getElementById('cakes-per-batch').value, 10) || 1);
+
+      const gasPricePerKg = gasPrice / 13;
+      const gasCostPerHour = gasPricePerKg * gasConsumption;
+      const gasCost = (gasCostPerHour * (gasMinutes / 60)) / cakesPerBatch;
+
+      const energyWatts = Math.max(0, parseFloat(document.getElementById('energy-watts').value) || 0);
+      const energyMinutes = Math.max(0, parseFloat(document.getElementById('energy-minutes').value) || 0);
+      const energyTariff = Math.max(0, parseFloat(document.getElementById('energy-tariff').value) || 0);
+
+      const energyKwh = (energyWatts * (energyMinutes / 60)) / 1000;
+      const energyCost = energyKwh * energyTariff;
+
+      const subtotalUtilities = gasCost + energyCost;
+
+      document.getElementById('gas-cost-display').textContent = formatBRL(gasCost);
+      document.getElementById('gas-formula-hint').textContent =
+        `${formatBRL(gasPricePerKg)}/kg × ${gasConsumption.toFixed(2).replace('.', ',')} kg/h = ${formatBRL(gasCostPerHour)}/h · ${gasMinutes} min ÷ ${cakesPerBatch} bolo(s)`;
+
+      document.getElementById('energy-cost-display').textContent = formatBRL(energyCost);
+      document.getElementById('energy-formula-hint').textContent =
+        `Consumo: ${energyKwh.toFixed(3).replace('.', ',')} kWh × ${formatBRL(energyTariff)}/kWh`;
+
+      document.getElementById('subtotal-utilities-badge').textContent = formatBRL(subtotalUtilities);
+
+      // 3. Embalagem, Mão de Obra e Custos Fixos
+      const packagingCost = Math.max(0, parseFloat(document.getElementById('packaging-cost').value) || 0);
+
+      const monthlySalary = Math.max(0, parseFloat(document.getElementById('monthly-salary').value) || 0);
+      const monthlyHours = Math.max(1, parseFloat(document.getElementById('monthly-hours').value) || 1);
+      const activeMinutes = Math.max(0, parseFloat(document.getElementById('active-minutes').value) || 0);
+
+      const hourlyRate = monthlySalary / monthlyHours;
+      const laborCost = hourlyRate * (activeMinutes / 60);
+
+      const monthlyFixedCosts = Math.max(0, parseFloat(document.getElementById('monthly-fixed-costs').value) || 0);
+      const monthlyVolume = Math.max(1, parseInt(document.getElementById('monthly-volume').value, 10) || 1);
+      const fixedCostUnit = monthlyFixedCosts / monthlyVolume;
+
+      const subtotalOperational = packagingCost + laborCost + fixedCostUnit;
+
+      document.getElementById('hourly-rate-display').textContent = `${formatBRL(hourlyRate)}/h`;
+      document.getElementById('labor-cost-display').textContent = `${formatBRL(laborCost)} / bolo`;
+      document.getElementById('fixed-cost-display').textContent = `${formatBRL(fixedCostUnit)} / bolo`;
+      document.getElementById('subtotal-operational-badge').textContent = formatBRL(subtotalOperational);
+
+      // 4. Custo Total Unitário
+      const totalUnitCost = subtotalIngredients + subtotalUtilities + subtotalOperational;
+
+      // 5. Margem e Taxas (Precificação por Dentro)
+      const desiredMarginPct = Math.max(0, parseFloat(document.getElementById('profit-margin-input').value) || 0);
+      const salesFeePct = Math.max(0, parseFloat(document.getElementById('sales-fee-input').value) || 0);
+
+      const totalDeductionsRatio = (desiredMarginPct + salesFeePct) / 100;
+      const warningEl = document.getElementById('margin-warning');
+
+      let safeDivisor = 1 - totalDeductionsRatio;
+      if (safeDivisor <= 0.05) {
+        safeDivisor = 0.05;
+        warningEl.classList.remove('hidden');
+      } else {
+        warningEl.classList.add('hidden');
+      }
+
+      const exactPrice = totalUnitCost / safeDivisor;
+      const roundPrice = document.getElementById('round-price-toggle').checked;
+      const finalPrice = roundPrice ? Math.ceil(exactPrice) : exactPrice;
+
+      // Valores reais em R$ no preço final praticado
+      const feeAmount = finalPrice * (salesFeePct / 100);
+      const netProfitAmount = finalPrice - totalUnitCost - feeAmount;
+      const effectiveMarginPct = finalPrice > 0 ? (netProfitAmount / finalPrice) * 100 : 0;
+      const markupMultiplier = totalUnitCost > 0 ? finalPrice / totalUnitCost : 0;
+
+      // Ponto de Equilíbrio (Custos Fixos Mensais / Margem de Contribuição Unitária)
+      // Custos variáveis unitários = ingredientes + gás + energia + embalagem + mão de obra + taxas sobre venda
+      const variableCostUnit = subtotalIngredients + subtotalUtilities + packagingCost + laborCost + feeAmount;
+      const contributionMargin = finalPrice - variableCostUnit;
+      const breakEvenUnits = contributionMargin > 0 ? Math.ceil(monthlyFixedCosts / contributionMargin) : 0;
+
+      // Atualiza Cards Principais
+      document.getElementById('final-price-display').textContent = formatBRL(finalPrice);
+      const exactSubEl = document.getElementById('exact-price-sub');
+      if (roundPrice && Math.abs(finalPrice - exactPrice) > 0.009) {
+        exactSubEl.textContent = `(Exato: ${formatBRL(exactPrice)})`;
+        exactSubEl.classList.remove('hidden');
+      } else {
+        exactSubEl.classList.add('hidden');
+      }
+
+      document.getElementById('markup-display').textContent = `${markupMultiplier.toFixed(2).replace('.', ',')}x`;
+      document.getElementById('total-cost-display').textContent = formatBRL(totalUnitCost);
+      document.getElementById('net-profit-display').textContent = formatBRL(netProfitAmount);
+      document.getElementById('breakeven-display').textContent = contributionMargin > 0 ? `${breakEvenUnits} bolos` : 'N/A';
+
+      if (contributionMargin > 0) {
+        document.getElementById('breakeven-hint').innerHTML =
+          `Vendendo <strong class="text-stone-200">${breakEvenUnits} bolo(s)/mês</strong>, você cobre os ${formatBRL(monthlyFixedCosts)} de custos fixos. Acima disso, cada bolo gera ${formatBRL(contributionMargin)} de contribuição.`;
+      } else {
+        document.getElementById('breakeven-hint').innerHTML =
+          `Atenção: O preço atual não cobre os custos variáveis unitários (${formatBRL(variableCostUnit)}). Aumente a margem.`;
+      }
+
+      document.getElementById('effective-margin-badge').textContent = `Lucro real: ${formatPct(effectiveMarginPct)}`;
+      document.getElementById('donut-center-price').textContent = formatBRL(finalPrice);
+
+      // Projeção Mensal
+      document.getElementById('proj-volume').textContent = monthlyVolume;
+      document.getElementById('proj-revenue').textContent = formatBRL(finalPrice * monthlyVolume);
+      const totalMonthlyGain = (netProfitAmount * monthlyVolume) + (laborCost * monthlyVolume);
+      document.getElementById('proj-total-gain').textContent = formatBRL(totalMonthlyGain);
+
+      // Atualiza Gráfico SVG e Legenda
+      const breakdown = [
+        { label: 'Ingredientes', value: subtotalIngredients, color: '#f59e0b' },
+        { label: 'Gás e Energia', value: subtotalUtilities, color: '#f97316' },
+        { label: 'Embalagem', value: packagingCost, color: '#06b6d4' },
+        { label: 'Mão de Obra', value: laborCost, color: '#6366f1' },
+        { label: 'Custos Fixos', value: fixedCostUnit, color: '#a855f7' },
+        { label: 'Taxas Venda', value: feeAmount, color: '#f43f5e' },
+        { label: 'Lucro Líquido', value: Math.max(0, netProfitAmount), color: '#10b981' },
+      ];
+
+      renderDonutChart(breakdown, finalPrice);
+
+      // Armazena estado para exportação
+      latestCalculation = {
+        recipeName: document.getElementById('recipe-name').value || 'Bolo Caseiro',
+        subtotalIngredients,
+        gasCost,
+        energyCost,
+        packagingCost,
+        laborCost,
+        fixedCostUnit,
+        totalUnitCost,
+        salesFeePct,
+        feeAmount,
+        effectiveMarginPct,
+        netProfitAmount,
+        finalPrice,
+        breakEvenUnits,
+        monthlyVolume
+      };
+    }
+
+    // =========================================================================
+    // GRÁFICO DE ROSCA SVG PURO + LEGENDA
+    // =========================================================================
+    function renderDonutChart(items, total) {
+      const svg = document.getElementById('donut-chart');
+      const legend = document.getElementById('breakdown-legend');
+      svg.innerHTML = '';
+      legend.innerHTML = '';
+
+      const radius = 44;
+      const circumference = 2 * Math.PI * radius;
+      let cumulativePercent = 0;
+
+      // Fundo neutro caso total <= 0
+      if (total <= 0) {
+        const bgCircle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        bgCircle.setAttribute('cx', '60');
+        bgCircle.setAttribute('cy', '60');
+        bgCircle.setAttribute('r', radius);
+        bgCircle.setAttribute('fill', 'transparent');
+        bgCircle.setAttribute('stroke', '#e7e5e4');
+        bgCircle.setAttribute('stroke-width', '16');
+        svg.appendChild(bgCircle);
+        return;
+      }
+
+      items.forEach(item => {
+        const pct = Math.max(0, (item.value / total) * 100);
+
+        if (pct > 0.1) {
+          const strokeDasharray = `${(pct / 100) * circumference} ${circumference}`;
+          const strokeDashoffset = -((cumulativePercent / 100) * circumference);
+
+          const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          circle.setAttribute('cx', '60');
+          circle.setAttribute('cy', '60');
+          circle.setAttribute('r', radius);
+          circle.setAttribute('fill', 'transparent');
+          circle.setAttribute('stroke', item.color);
+          circle.setAttribute('stroke-width', '16');
+          circle.setAttribute('stroke-dasharray', strokeDasharray);
+          circle.setAttribute('stroke-dashoffset', strokeDashoffset);
+          circle.style.transition = 'stroke-dasharray 0.3s ease, stroke-dashoffset 0.3s ease';
+          svg.appendChild(circle);
+
+          cumulativePercent += pct;
+        }
+
+        // Item na legenda
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between text-xs';
+        row.innerHTML = `
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${item.color}"></span>
+            <span class="text-stone-600 truncate">${item.label}</span>
+          </div>
+          <div class="flex items-center gap-2 shrink-0 font-medium">
+            <span class="text-stone-900 font-semibold">${formatBRL(item.value)}</span>
+            <span class="text-stone-400 w-11 text-right">${formatPct(pct)}</span>
+          </div>
+        `;
+        legend.appendChild(row);
+      });
+    }
+
+    // =========================================================================
+    // RESETAR PADRÕES E COPIAR FICHA RESUMO
+    // =========================================================================
+    function resetDefaults() {
+      document.getElementById('recipe-name').value = 'Bolo de Laranja Caseiro (Médio - Aro 22 cm)';
+      ingredients = JSON.parse(JSON.stringify(DEFAULT_INGREDIENTS));
+      nextIngredientId = 7;
+
+      document.getElementById('gas-price').value = '117.00';
+      document.getElementById('gas-consumption').value = '0.15';
+      document.getElementById('gas-minutes').value = '50';
+      document.getElementById('cakes-per-batch').value = '1';
+
+      document.getElementById('energy-watts').value = '600';
+      document.getElementById('energy-minutes').value = '6';
+      document.getElementById('energy-tariff').value = '0.95';
+
+      document.getElementById('packaging-cost').value = '2.50';
+      document.getElementById('monthly-salary').value = '2640';
+      document.getElementById('monthly-hours').value = '120';
+      document.getElementById('active-minutes').value = '30';
+
+      document.getElementById('monthly-fixed-costs').value = '300';
+      document.getElementById('monthly-volume').value = '100';
+
+      document.getElementById('profit-margin-input').value = '30';
+      document.getElementById('profit-margin-slider').value = '30';
+      document.getElementById('sales-fee-input').value = '0';
+      document.getElementById('sales-fee-slider').value = '0';
+      document.getElementById('round-price-toggle').checked = false;
+
+      highlightFeePreset(0);
+      renderIngredients();
+      recalculate();
+      showToast('Valores padrão restaurados!');
+    }
+
+    function copySummary() {
+      const c = latestCalculation;
+      const lines = [
+        `📊 FICHA DE PRECIFICAÇÃO — ${c.recipeName.toUpperCase()}`,
+        `----------------------------------------`,
+        `• Ingredientes: ${formatBRL(c.subtotalIngredients)}`,
+        `• Gás de cozinha: ${formatBRL(c.gasCost)}`,
+        `• Energia elétrica: ${formatBRL(c.energyCost)}`,
+        `• Embalagem: ${formatBRL(c.packagingCost)}`,
+        `• Mão de obra: ${formatBRL(c.laborCost)}`,
+        `• Custos fixos rateados: ${formatBRL(c.fixedCostUnit)}`,
+        `----------------------------------------`,
+        `💰 CUSTO TOTAL UNITÁRIO: ${formatBRL(c.totalUnitCost)}`,
+        `🏷️ PREÇO DE VENDA SUGERIDO: ${formatBRL(c.finalPrice)}`,
+        `📈 Lucro Líquido por bolo: ${formatBRL(c.netProfitAmount)} (${formatPct(c.effectiveMarginPct)})`,
+        `💳 Taxas de venda (${c.salesFeePct}%): ${formatBRL(c.feeAmount)}`,
+        `⚖️ Ponto de equilíbrio: ${c.breakEvenUnits} bolos/mês`
+      ];
+
+      const textToCopy = lines.join('\n');
+
+      // Usa document.execCommand('copy') para máxima compatibilidade em iframes
+      const textarea = document.createElement('textarea');
+      textarea.value = textToCopy;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+
+      try {
+        document.execCommand('copy');
+        showToast('Resumo da precificação copiado!');
+      } catch (err) {
+        showToast('Não foi possível copiar automaticamente.', true);
+      } finally {
+        document.body.removeChild(textarea);
+      }
+    }
+
+    let toastTimeout;
+    function showToast(message, isWarning = false) {
+      const toast = document.getElementById('toast');
+      const msgEl = document.getElementById('toast-message');
+      const iconEl = document.getElementById('toast-icon');
+
+      msgEl.textContent = message;
+      if (isWarning) {
+        iconEl.className = 'flex items-center justify-center w-6 h-6 rounded-full bg-amber-500/20 text-amber-400';
+      } else {
+        iconEl.className = 'flex items-center justify-center w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400';
+      }
+
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 3000);
+    }
+
+    // =========================================================================
+    // BARRA MOBILE: apenas espelha os valores já calculados na tela
+    // =========================================================================
+    (function () {
+      const mirror = (sourceId, targetId) => {
+        const source = document.getElementById(sourceId);
+        const target = document.getElementById(targetId);
+        const copy = () => { target.textContent = source.textContent.trim(); };
+        new MutationObserver(copy).observe(source, { childList: true, characterData: true, subtree: true });
+        copy();
+      };
+      mirror('final-price-display', 'mobile-price');
+      mirror('net-profit-display', 'mobile-profit');
+
+      // Esconde a barra quando o card de resultado já está visível
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(([entry]) => {
+          document.getElementById('mobile-bar').classList.toggle('is-hidden', entry.isIntersecting);
+        }, { threshold: 0.3 }).observe(document.getElementById('result-card'));
+      }
+    })();
+
+    // Inicialização
+    window.addEventListener('DOMContentLoaded', () => {
+      renderIngredients();
+      recalculate();
+    });
+  </script>
+</body>
+</html>

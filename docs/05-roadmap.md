@@ -1,0 +1,51 @@
+# 05 · Roadmap
+
+## Fase 0: Fundação ✅ *(dez/2026)*
+
+- [x] Protótipo funcional em HTML único (`prototipo/`)
+- [x] Documentação: visão, regras, arquitetura, design system, backlog
+- [x] Motor de cálculo extraído para `src/core/pricing.js`
+- [x] Testes do motor com o caso de ouro (`npm test`)
+
+## Fase 1: MVP utilizável no celular
+
+**Objetivo:** Marta instala o app, coloca a receita dela, fecha o navegador e, quando volta, está tudo lá.
+
+- [ ] Montar `index.html` a partir do protótipo, usando `src/core/pricing.js` (BL-01)
+- [ ] Salvamento automático no aparelho (BL-02)
+- [ ] PWA: manifest, ícones, service worker e fontes locais (BL-03)
+- [ ] Compartilhar resumo pelo WhatsApp (Web Share API) (BL-04)
+- [ ] Corrigir inconsistências do protótipo (BL-05, BL-08, BL-09, BL-11)
+- [ ] Acessibilidade básica (BL-10)
+- [ ] Publicar em hospedagem estática (GitHub Pages, Netlify ou Cloudflare Pages)
+- [ ] **Teste com 3 a 5 confeiteiras reais** e entrevistas curtas
+
+## Fase 2: Caderno de receitas
+
+**Objetivo:** precificar vários produtos sem redigitar nada.
+
+- [ ] Separar Negócio, Insumos e Receitas (ver [03-arquitetura.md](03-arquitetura.md#fase-2-caderno-de-receitas-separar-negócio-de-receita))
+- [ ] Biblioteca de insumos: atualizou a farinha, todas as receitas atualizam
+- [ ] Conversão de unidades: kg↔g, L↔ml, dúzia↔un (BL-07)
+- [ ] Rendimento e **preço por fatia** / por unidade (brigadeiro, cupcake)
+- [ ] Duplicar receita ("Bolo de laranja" → "Bolo de laranja com cobertura")
+- [ ] Exportar e importar backup (arquivo JSON)
+
+## Fase 3: Visão do negócio
+
+**Objetivo:** responder "quanto preciso vender este mês?".
+
+- [ ] Ponto de equilíbrio do **mix de produtos** (ADR necessária)
+- [ ] Alerta de capacidade: as horas do mês cabem no volume? (BL-06)
+- [ ] Simulador "e se": e se o ovo subir 20%? e se eu vender pelo iFood?
+- [ ] Histórico de preço dos insumos
+- [ ] Preço da concorrência como referência (comparar com o preço sugerido)
+
+## Fase 4: Opcional / a validar
+
+- [ ] Conta e sincronização entre aparelhos
+- [ ] Orçamento em PDF ou imagem para enviar ao cliente
+- [ ] Catálogo/cardápio com preços
+- [ ] Bolos de festa: preço por kg, andares, decoração
+
+> Cada fase só começa depois que a anterior foi **usada por pessoas reais**. O que se aprender na fase 1 pode reordenar as fases 2 a 4.

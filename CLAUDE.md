@@ -1,0 +1,30 @@
+# CLAUDE.md
+
+Guia para agentes de IA que trabalham neste repositório.
+
+## Projeto
+
+**Ponto Equilíbrio**: calculadora de precificação de bolo caseiro, pensada primeiro para celular e para funcionar offline. Público: confeiteiras e confeiteiros caseiros no Brasil. Leia [docs/01-visao-produto.md](docs/01-visao-produto.md) antes de propor funcionalidades.
+
+## Regras
+
+- **Idioma:** a interface, os documentos e as mensagens de commit ficam em **português do Brasil**. Os identificadores de código ficam em inglês, como no protótipo (`packPrice`, `calculatePricing`).
+- **Regras de negócio só em `src/core/`**: funções puras, sem DOM. A UI nunca faz conta.
+- **Mudou fórmula?** Atualize juntos `src/core/pricing.js`, `tests/pricing.test.js` e `docs/02-regras-de-negocio.md`. O caso de ouro (R$ 38,82 · 21 bolos) só muda de propósito.
+- **`prototipo/` é referência congelada.** Não edite. A app nova nasce na raiz e em `src/`.
+- **Sem dependências de runtime** e **sem build** no MVP ([ADR-0001](docs/adr/0001-web-estatico-sem-framework.md)). Antes de adicionar um pacote, proponha uma ADR.
+- **Celular primeiro:** área de toque ≥ 44 px, `input` com 16 px no celular, `safe-area-inset`. Ver [docs/04-design-system.md](docs/04-design-system.md).
+- **Texto do usuário em `innerHTML`** sempre passa por `escapeHtml`.
+- **Nada sai do aparelho** ([ADR-0002](docs/adr/0002-dados-locais-no-aparelho.md)).
+- Moeda e percentuais sempre com `toLocaleString('pt-BR')`.
+
+## Comandos
+
+```bash
+npm test      # node --test (motor de cálculo)
+npm run dev   # servidor estático local
+```
+
+## Onde está o trabalho
+
+O roadmap fica em [docs/05-roadmap.md](docs/05-roadmap.md) e o backlog com critérios de aceite em [docs/06-backlog.md](docs/06-backlog.md). Ao concluir um item, marque o checkbox.
