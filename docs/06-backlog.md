@@ -9,16 +9,18 @@ Tipo: 🆕 funcionalidade · 🐞 defeito/inconsistência do protótipo · ♿ a
 | BL-02 | 🆕 | P1 | Salvamento automático no aparelho | 1 | ✅ v0.2 |
 | BL-03 | 🆕 | P1 | Instalável e offline (PWA) | 1 | ✅ v0.2 |
 | BL-04 | 🆕 | P1 | Compartilhar resumo pelo WhatsApp | 1 | ✅ v0.2 (falta testar num celular de verdade) |
-| BL-05 | 🐞 | P2 | Energia não é dividida pela fornada | 1 | ✅ v0.2 |
+| BL-05 | 🐞 | P2 | Energia não é dividida pela fornada | 1 | ✅ v0.2 (substituído pelo BL-15) |
 | BL-06 | 🆕 | P2 | Alerta de capacidade de horas | 3 | |
 | BL-07 | 🆕 | P2 | Conversão de unidades | 2 | |
 | BL-08 | 🐞 | P2 | Limites e rótulos do slider de margem | 1 | ✅ v0.2 |
 | BL-09 | 🐞 | P3 | Textos iniciais desatualizados no HTML | 1 | ✅ v0.2 |
-| BL-10 | ♿ | P2 | Rótulos acessíveis nas linhas de ingrediente | 1 | ✅ v0.2 |
+| BL-10 | ♿ | P2 | Rótulos acessíveis nas linhas de matéria-prima | 1 | ✅ v0.2 |
 | BL-11 | 🐞 | P3 | Ícone do toast de alerta | 1 | ✅ v0.2 |
 | BL-12 | 🆕 | P3 | Lucro negativo escondido no gráfico | 1 | ✅ v0.2 |
 | BL-13 | 🐞 | P3 | Botões do cabeçalho quebram linha no celular | 1 | |
 | BL-14 | 🔧 | P2 | Aviso de "nova versão disponível" do service worker | 1 | |
+| BL-15 | 🆕 | P1 | Qualquer produto: rendimento e unidade de venda | 1 | ✅ v0.3 |
+| BL-16 | 🆕 | P2 | Tipos de produto como ponto de partida | 2 | |
 
 ---
 
@@ -27,20 +29,20 @@ Tipo: 🆕 funcionalidade · 🐞 defeito/inconsistência do protótipo · ♿ a
 
 - [x] `index.html` na raiz, com a marcação do protótipo e sem `oninput` inline (usar `addEventListener`)
 - [x] `src/main.js` como módulo ES; a UI só formata o resultado do motor
-- [x] Mesmos números do protótipo no cenário padrão (R$ 38,82, 21 bolos)
+- [x] Mesmos números do protótipo no cenário padrão (R$ 38,82, 21 por mês)
 - [x] `prototipo/` fica intacto, como referência
 
 ### BL-02 · Salvamento automático no aparelho
-**Como** confeiteira, **quero** que minha receita continue lá quando eu reabrir o app **para** não digitar tudo de novo.
+**Como** quem produz para vender, **quero** que meu produto continue lá quando eu reabrir o app **para** não digitar tudo de novo.
 
 - [x] Toda alteração salva em `localStorage` (debounce de ~300 ms, e na hora ao sair da página)
 - [x] Ao abrir, carrega o estado salvo; se não houver, carrega o padrão
 - [x] Os dados levam `schemaVersion` e uma função de migração que descarta campos desconhecidos e tipos errados
 - [x] "Restaurar padrão" restaura na hora e oferece **Desfazer** no toast por 6 s. Escolhemos o desfazer em vez de uma confirmação antes: dá menos atrito e o mesmo efeito
-- [x] Remover ingrediente também tem Desfazer
+- [x] Remover matéria-prima também tem Desfazer
 
 ### BL-03 · Instalável e offline (PWA)
-**Como** confeiteira, **quero** um ícone na tela do celular que funcione sem internet.
+**Como** quem produz para vender, **quero** um ícone na tela do celular que funcione sem internet.
 
 - [x] `manifest.webmanifest` com nome, ícones (192 e 512, *maskable*), `theme_color` `#d97706` e `display: standalone`
 - [x] Service worker *cache-first* para HTML, CSS, JS e fontes
@@ -48,23 +50,25 @@ Tipo: 🆕 funcionalidade · 🐞 defeito/inconsistência do protótipo · ♿ a
 - [x] Lighthouse PWA: instalável; funciona em modo avião
 
 ### BL-04 · Compartilhar resumo pelo WhatsApp
-**Como** confeiteira, **quero** mandar a ficha de preço para mim ou para uma sócia.
+**Como** quem produz para vender, **quero** mandar a ficha de preço para mim ou para uma sócia.
 
 - [x] Botão "Compartilhar" usa `navigator.share` quando existe
 - [x] Sem ele, usa `navigator.clipboard.writeText`; o `execCommand('copy')` fica só como último recurso
 - [x] O texto é o mesmo do `copySummary()` atual, e o ponto de equilíbrio mostra "não atingível" quando for `null`
 
 ### BL-05 · Energia não é dividida pela fornada
+> Substituído na v0.3 pelo BL-15: agora tudo o que é lançado por produção é dividido pelo rendimento.
+
 O gás é dividido por `bolos_na_fornada`, a energia não. Quem usa **forno elétrico** paga o forno inteiro em cada bolo.
 
 - [x] Separar "forno" (gás **ou** elétrico, dividido pela fornada) de "eletrodomésticos" (batedeira/liquidificador, por bolo)
 - [x] Atualizar RN-02 e RN-03 e os testes
 
 ### BL-06 · Alerta de capacidade de horas
-Com o padrão, 100 bolos × 30 min = 50 h, mas o valor/hora usa 120 h/mês. A projeção "Ganho total" (R$ 2.264,73) fica abaixo do ganho mensal desejado (R$ 2.640) sem nenhum aviso.
+Com o padrão, 100 unidades × 30 min = 50 h, mas o valor/hora usa 120 h/mês. A projeção "Ganho total" (R$ 2.264,73) fica abaixo do ganho mensal desejado (R$ 2.640) sem nenhum aviso.
 
 - [ ] Mostrar "Horas usadas: 50 h de 120 h"
-- [ ] Avisar quando `volume × tempo_ativo > horas/mês` (não cabe) e quando sobra muita hora
+- [ ] Avisar quando `(volume ÷ rendimento) × tempo_ativo_na_produção > horas/mês` (não cabe) e quando sobra muita hora
 
 ### BL-07 · Conversão de unidades
 - [ ] O pacote pode estar em kg/L/dúzia e o uso em g/ml/un
@@ -81,9 +85,9 @@ O HTML traz "12 bolos", "R$ 3.805,00" e "R$ 3.883,00", mas os valores reais são
 
 - [x] Gerar o primeiro render pelo JS, ou deixar os campos vazios/esqueleto
 
-### BL-10 · Rótulos acessíveis nas linhas de ingrediente
+### BL-10 · Rótulos acessíveis nas linhas de matéria-prima
 - [x] Campos gerados por JS ganham `aria-label` ("Preço do pacote de Farinha de trigo")
-- [x] O botão da lixeira ganha `aria-label` com o nome do ingrediente
+- [x] O botão da lixeira ganha `aria-label` com o nome da matéria-prima
 - [x] Os selos que mudam (preço) ficam em `aria-live="polite"` com debounce
 
 ### BL-11 · Ícone do toast de alerta
@@ -102,3 +106,21 @@ Em 390 px, os três botões ("Instalar app", "Restaurar padrão", "Compartilhar"
 O service worker usa *stale-while-revalidate*: uma versão nova só aparece no **segundo** carregamento.
 - [ ] Quando um SW novo for instalado, mostrar um toast "Nova versão disponível · Atualizar"
 - [ ] Mudar `VERSION` em `sw.js` a cada publicação (ou gerar automaticamente)
+
+### BL-15 · Qualquer produto: rendimento e unidade de venda
+**Como** quem produz qualquer coisa a partir de matéria-prima (50 brigadeiros, 12 sabonetes, 2 centos de coxinha), **quero** lançar a produção inteira e ver o preço na unidade em que vendo.
+
+- [x] Rendimento por produção (número > 0, aceita fração) e unidade de venda: unidade, fatia, pote, dúzia, cento, kg (RN-00)
+- [x] Matéria-prima, forno ou fogão, aparelhos e tempo de trabalho divididos pelo rendimento; embalagem por unidade de venda
+- [x] Forno ou fogão com a opção "Não uso"
+- [x] Textos da tela, do resumo e do código sem "bolo"
+- [x] Formato salvo v2, com migração v1 → v2 que mantém o preço (teste)
+- [x] Caso de ouro igual: R$ 38,82 · 21 por mês
+
+### BL-16 · Tipos de produto como ponto de partida
+**Como** quem faz sabonete (ou salgado, ou crochê), **quero** começar de um modelo com valores e palavras do meu ramo **para** não precisar apagar um bolo de exemplo.
+
+- [ ] Escolher o tipo ao criar um produto: Confeitaria, Salgados, Bebidas e conservas, Cuidados pessoais, Artesanato, Outro
+- [ ] Cada tipo traz padrões realistas (matérias-primas de exemplo, forno ou não, unidade de venda) e as palavras da tela ("receita" ou "fórmula", "fornada" ou "produção")
+- [ ] O tipo **não muda a conta** (princípio 1 da visão); tudo pode ser editado depois
+- [ ] Padrões de cada tipo revisados com pelo menos uma pessoa do ramo

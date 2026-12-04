@@ -7,9 +7,9 @@
 - [x] Motor de cálculo extraído para `src/core/pricing.js`
 - [x] Testes do motor com o caso de ouro (`npm test`)
 
-## Fase 1: MVP utilizável no celular 🟡 *(v0.2, dez/2026)*
+## Fase 1: MVP utilizável no celular 🟡 *(v0.2 e v0.3, dez/2026)*
 
-**Objetivo:** Marta instala o app, coloca a receita dela, fecha o navegador e, quando volta, está tudo lá.
+**Objetivo:** quem produz instala o app, cadastra um produto, fecha o navegador e, quando volta, está tudo lá.
 
 - [x] Montar `index.html` a partir do protótipo, usando `src/core/pricing.js` (BL-01)
 - [x] Salvamento automático no aparelho (BL-02)
@@ -17,20 +17,22 @@
 - [x] Compartilhar resumo pelo WhatsApp (Web Share API) (BL-04)
 - [x] Corrigir inconsistências do protótipo (BL-05, BL-08, BL-09, BL-11, BL-12)
 - [x] Acessibilidade básica (BL-10)
+- [x] Qualquer produto: rendimento por produção e unidade de venda (BL-15, v0.3)
 - [ ] Ajustes pequenos encontrados nos testes (BL-13, BL-14)
 - [ ] Testar num Android e num iPhone de verdade (instalar, modo avião, compartilhar)
 - [ ] Publicar em hospedagem estática (GitHub Pages, Netlify ou Cloudflare Pages)
-- [ ] **Teste com 3 a 5 confeiteiras reais** e entrevistas curtas
+- [ ] **Teste com 3 a 5 pessoas reais de pelo menos 3 áreas** (ex.: confeitaria, salgados, sabonete) e entrevistas curtas
 
-## Fase 2: Caderno de receitas
+## Fase 2: Caderno de produtos
 
 **Objetivo:** precificar vários produtos sem redigitar nada.
 
-- [ ] Separar Negócio, Insumos e Receitas (ver [03-arquitetura.md](03-arquitetura.md#fase-2-caderno-de-receitas-separar-negócio-de-receita))
-- [ ] Biblioteca de insumos: atualizou a farinha, todas as receitas atualizam
+- [ ] Migrar a interface para React + Vite + Tailwind ([ADR-0003](adr/0003-react-vite-tailwind.md), se aceita)
+- [ ] Separar Negócio, Matérias-primas e Produtos (ver [03-arquitetura.md](03-arquitetura.md#fase-2-caderno-de-produtos-separar-negócio-de-produto))
+- [ ] Biblioteca de matérias-primas: atualizou a farinha (ou a glicerina), todos os produtos atualizam
+- [ ] Tipos de produto como ponto de partida: Confeitaria, Salgados, Sabonete… (BL-16)
 - [ ] Conversão de unidades: kg↔g, L↔ml, dúzia↔un (BL-07)
-- [ ] Rendimento e **preço por fatia** / por unidade (brigadeiro, cupcake)
-- [ ] Duplicar receita ("Bolo de laranja" → "Bolo de laranja com cobertura")
+- [ ] Duplicar produto ("Sabonete de lavanda" → "Sabonete de alecrim")
 - [ ] Exportar e importar backup (arquivo JSON)
 
 ## Fase 3: Visão do negócio
@@ -39,8 +41,8 @@
 
 - [ ] Ponto de equilíbrio do **mix de produtos** (ADR necessária)
 - [ ] Alerta de capacidade: as horas do mês cabem no volume? (BL-06)
-- [ ] Simulador "e se": e se o ovo subir 20%? e se eu vender pelo iFood?
-- [ ] Histórico de preço dos insumos
+- [ ] Simulador "e se": e se uma matéria-prima subir 20%? e se eu vender por aplicativo?
+- [ ] Histórico de preço das matérias-primas
 - [ ] Preço da concorrência como referência (comparar com o preço sugerido)
 
 ## Fase 4: Opcional / a validar
@@ -48,6 +50,6 @@
 - [ ] Conta e sincronização entre aparelhos
 - [ ] Orçamento em PDF ou imagem para enviar ao cliente
 - [ ] Catálogo/cardápio com preços
-- [ ] Bolos de festa: preço por kg, andares, decoração
+- [ ] Produtos sob encomenda: tamanhos, personalização, preço por kg
 
 > Cada fase só começa depois que a anterior foi **usada por pessoas reais**. O que se aprender na fase 1 pode reordenar as fases 2 a 4.

@@ -1,6 +1,6 @@
 # 03 · Arquitetura
 
-## Estrutura (v0.2)
+## Estrutura (v0.3)
 
 Decisões registradas em [`adr/`](adr/). O protótipo em `prototipo/` continua congelado, como referência visual e funcional.
 
@@ -23,7 +23,7 @@ src/
     storage.js             ← load/save/migrate com schemaVersion (storage injetável)
   ui/
     dom.js                 ← $, escapeHtml, debounce, getPath/setPath
-    ingredients.js         ← lista de ingredientes (delegação de eventos)
+    ingredients.js         ← lista de matérias-primas (delegação de eventos; o nome do arquivo é da v0.2)
     results.js             ← card de preço, subtotais, rosca, projeção, barra mobile
     share.js               ← Web Share no celular, clipboard no resto
     toast.js               ← avisos com ação "Desfazer"
@@ -42,7 +42,7 @@ tests/                     ← pricing, storage, summary, sw (node:test)
 ```
 
 - Campos simples são ligados ao estado pelo atributo `data-bind` (caminho no objeto). Os pares campo/slider com o mesmo `data-bind` se sincronizam sozinhos.
-- A lista de ingredientes só é recriada quando muda de estrutura (adicionar, remover, restaurar). Ao digitar, só a linha é atualizada e o foco não se perde.
+- A lista de matérias-primas só é recriada quando muda de estrutura (adicionar, remover, restaurar). Ao digitar, só a linha é atualizada e o foco não se perde.
 
 - **O `core` não conhece o DOM.** Recebe um objeto e devolve um objeto. Por isso é testável no Node.
 - **A UI não faz conta.** Ela só lê o resultado de `calculatePricing` e formata.
@@ -50,7 +50,7 @@ tests/                     ← pricing, storage, summary, sw (node:test)
 
 ## Modelo de dados
 
-### MVP (uma receita)
+### MVP (um produto)
 
 O formato é o de `DEFAULT_INPUT` em `pricing.js`, com um campo de versão:
 
@@ -73,17 +73,17 @@ Chave no `localStorage`: `pe:v1:recipe`.
 
 A v1 (modelo de bolo: `recipeName`, `ingredients`, `oven.cakesPerBatch`) é migrada para a v2 por `migrateV1toV2` em `src/state/storage.js`, sem mudar o preço salvo.
 
-### Fase 2 (caderno de receitas): separar **negócio** de **receita**
+### Fase 2 (caderno de produtos): separar **negócio** de **produto**
 
-Hoje cada receita repete dados que são do negócio inteiro. Na fase 2 a separação fica assim:
+Hoje cada produto repete dados que são do negócio inteiro. Na fase 2 a separação fica assim:
 
 | Entidade | Campos | Por quê |
 |---|---|---|
-| **Negócio** (1) | preço do botijão, tarifa kWh, ganho mensal, horas/mês, custos fixos, volume total | mudam junto para todas as receitas |
-| **Insumo** (N) | nome, preço do pacote, qtd do pacote, unidade | o preço da farinha é atualizado **uma vez** e vale para todas as receitas |
-| **Receita** (N) | nome, itens (insumo + qtd usada), forno (min, consumo, fornada), batedeira (W, min), tempo ativo, embalagem, margem, taxa, rendimento (fatias) | o que muda de bolo para bolo |
+| **Negócio** (1) | preço do botijão, tarifa kWh, ganho mensal, horas/mês, custos fixos, volume total | mudam junto para todos os produtos |
+| **Matéria-prima** (N) | nome, preço do pacote, qtd do pacote, unidade | o preço da farinha (ou da glicerina) é atualizado **uma vez** e vale para todos os produtos |
+| **Produto** (N) | nome, tipo de produto, itens (matéria-prima + qtd usada na produção), forno ou fogão (tipo, min), aparelhos (W, min), tempo ativo, rendimento e unidade de venda, embalagem, margem, taxa | o que muda de um produto para outro |
 
-> ⚠️ Com várias receitas, o **rateio de custos fixos e o ponto de equilíbrio passam a ser do mix de produtos**, não de uma receita só. Isso muda o RN-06 e o RN-10 e pede uma ADR própria antes da fase 3.
+> ⚠️ Com vários produtos, o **rateio de custos fixos e o ponto de equilíbrio passam a ser do mix de produtos**, não de um produto só. Isso muda o RN-06 e o RN-10 e pede uma ADR própria antes da fase 3.
 
 ## Requisitos não funcionais
 

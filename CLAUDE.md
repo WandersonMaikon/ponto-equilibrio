@@ -4,13 +4,13 @@ Guia para agentes de IA que trabalham neste repositório.
 
 ## Projeto
 
-**Ponto Equilíbrio**: calculadora de precificação de bolo caseiro, pensada primeiro para celular e para funcionar offline. Público: confeiteiras e confeiteiros caseiros no Brasil. Leia [docs/01-visao-produto.md](docs/01-visao-produto.md) antes de propor funcionalidades.
+**Ponto Equilíbrio**: calculadora de precificação para **qualquer produto feito a partir de matéria-prima** (bolo, salgado, sabonete, vela, artesanato), pensada primeiro para celular e para funcionar offline. Público: quem produz em pequena escala para vender, no Brasil. Não use linguagem só de bolo ou de cozinha: o tipo de produto muda os padrões e as palavras, nunca a conta. Leia [docs/01-visao-produto.md](docs/01-visao-produto.md) antes de propor funcionalidades.
 
 ## Regras
 
 - **Idioma:** a interface, os documentos e as mensagens de commit ficam em **português do Brasil**. Os identificadores de código ficam em inglês, como no protótipo (`packPrice`, `calculatePricing`).
 - **Regras de negócio só em `src/core/`**: funções puras, sem DOM. A UI nunca faz conta.
-- **Mudou fórmula?** Atualize juntos `src/core/pricing.js`, `tests/pricing.test.js` e `docs/02-regras-de-negocio.md`. O caso de ouro (R$ 38,82 · 21 bolos) só muda de propósito.
+- **Mudou fórmula?** Atualize juntos `src/core/pricing.js`, `tests/pricing.test.js` e `docs/02-regras-de-negocio.md`. O caso de ouro (R$ 38,82 · 21 unidades/mês) só muda de propósito.
 - **`prototipo/` é referência congelada.** Não edite. A app nova nasce na raiz e em `src/`.
 - **Sem dependências de runtime** e **sem build** no MVP ([ADR-0001](docs/adr/0001-web-estatico-sem-framework.md)). Antes de adicionar um pacote, proponha uma ADR.
 - **Celular primeiro:** área de toque ≥ 44 px, `input` com 16 px no celular, `safe-area-inset`. Ver [docs/04-design-system.md](docs/04-design-system.md).

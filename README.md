@@ -1,24 +1,24 @@
-# 🎂 Ponto Equilíbrio
+# ⚖️ Ponto Equilíbrio
 
-Calculadora de precificação para quem faz bolo em casa para vender. Com ela você sabe **quanto cobrar**, **quanto sobra** e **quantos bolos por mês** pagam suas contas, tudo pelo celular e sem planilha.
+Calculadora de precificação para quem transforma matéria-prima em produto para vender: bolo, brigadeiro, salgado, pão, sabonete, vela, crochê. Com ela você sabe **quanto cobrar**, **quanto sobra** e **quanto precisa vender por mês** para pagar suas contas, tudo pelo celular e sem planilha.
 
-O cálculo inclui ingredientes, gás, energia, embalagem, **o valor do seu tempo**, custos fixos, taxas de maquininha e de aplicativo, e a margem de lucro real.
+O cálculo inclui matéria-prima, gás, energia, embalagem, **o valor do seu tempo**, custos fixos, taxas de maquininha e de aplicativo, e a margem de lucro real. Você informa quanto uma produção rende e em que unidade vende (unidade, fatia, pote, dúzia, cento ou kg), e o app calcula o preço nessa unidade.
 
 ## Status
 
-🟡 **v0.2: MVP da Fase 1 pronto para testar.** O app é instalável, funciona offline, salva no aparelho e compartilha o resumo. Falta testar em celulares reais e publicar. Ver o [roadmap](docs/05-roadmap.md).
+🟡 **v0.3: MVP da Fase 1 pronto para testar.** O app é instalável, funciona offline, salva no aparelho e compartilha o resumo. Desde a v0.3 serve para qualquer produto, com rendimento e unidade de venda. Falta testar em celulares reais e publicar. Ver o [roadmap](docs/05-roadmap.md).
 
 ## Rodar
 
 ```bash
-npm test          # 30 testes (Node 20+, sem dependências)
+npm test          # 37 testes (Node 20+, sem dependências)
 npm run dev       # servidor local em http://localhost:3000
 npm run build:css # regera assets/css/app.css depois de mudar classes ou src/styles/app.css
 ```
 
 O service worker só funciona em `localhost` ou `https`. Ele responde primeiro do cache, então uma mudança no código aparece no **segundo** recarregamento (ou use DevTools → Application → "Update on reload").
 
-Protótipo original: `http://localhost:3000/prototipo/calculadora_bolo_mobile.html`.
+Protótipo original (era só para bolo): `http://localhost:3000/prototipo/calculadora_bolo_mobile.html`.
 
 ## Estrutura
 
@@ -38,7 +38,7 @@ docs/          visão, regras, arquitetura, design, roadmap, backlog, ADRs
 
 | Doc | Conteúdo |
 |---|---|
-| [01 · Visão do produto](docs/01-visao-produto.md) | problema, personas, proposta de valor, princípios, escopo, glossário |
+| [01 · Visão do produto](docs/01-visao-produto.md) | problema, público, proposta de valor, princípios, escopo, glossário |
 | [02 · Regras de negócio](docs/02-regras-de-negocio.md) | todas as fórmulas, valores padrão e o caso de ouro |
 | [03 · Arquitetura](docs/03-arquitetura.md) | estado atual, arquitetura alvo, modelo de dados, requisitos não funcionais |
 | [04 · Design system](docs/04-design-system.md) | tipografia, cores, componentes, pontos de quebra |

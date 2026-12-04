@@ -100,7 +100,7 @@ A estrutura da conta da v0.2 serve para qualquer produto (custo total, precifica
 - **Forno como custo de produção fixo:** precisa virar opcional, ao lado de outros (energia de aparelhos, equipamento).
 - **Rendimento só no forno:** hoje a matéria-prima é lançada por unidade e só o forno é dividido pela fornada. Para 50 brigadeiros ou 12 sabonetes, a pessoa precisa lançar a matéria-prima **da produção inteira** e dividir tudo pelo rendimento. Isso muda o modelo de cálculo e o caso de ouro, e pede atualização das regras de negócio e dos testes.
 
-A adaptação dos outros documentos, da interface e do código vem depois desta visão ser aprovada.
+Na v0.3 essa adaptação foi feita: regras de negócio (RN-00), código, interface e documentos (BL-15). Os modelos por tipo de produto ficam para a fase 2 (BL-16).
 
 ## 6. Como vamos medir sucesso
 

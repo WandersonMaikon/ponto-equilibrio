@@ -43,7 +43,7 @@ A cor é **fixa por categoria** em toda a interface: seção, selo de subtotal e
 
 | Categoria | Cor do gráfico | Seção |
 |---|---|---|
-| Ingredientes | `#f59e0b` amber | 1 |
+| Matéria-prima | `#f59e0b` amber | 1 |
 | Gás e Energia | `#f97316` orange (energia: sky `#0ea5e9`) | 2 |
 | Embalagem | `#06b6d4` cyan | 3 |
 | Mão de Obra | `#6366f1` indigo | 3 |
@@ -68,7 +68,7 @@ A cor é **fixa por categoria** em toda a interface: seção, selo de subtotal e
 | Faixa | Layout |
 |---|---|
 | < 360 px | métricas 2+1, barra mobile só com o preço |
-| < 640 px (celular) | cabeçalho rola junto, ingredientes em 2 colunas, campos de 44 px de altura |
+| < 640 px (celular) | cabeçalho rola junto, matérias-primas em 2 colunas, campos de 44 px de altura |
 | < 1024 px | resultado no fim da página + **barra de preço fixa** no rodapé |
 | ≥ 1024 px | 2 colunas (7/5); resultado fixo (`sticky`) à direita |
 
@@ -78,7 +78,7 @@ A cor é **fixa por categoria** em toda a interface: seção, selo de subtotal e
 |---|---|
 | **Card de seção** | cabeçalho com número (1–4) num quadrado colorido, título, subtítulo e **selo de subtotal** à direita; fundo do cabeçalho em gradiente leve com a cor da categoria |
 | **Sub-bloco** | `bg-stone-50/80`, borda, título com bolinha colorida, valor em selo, **dica de fórmula** embaixo |
-| **Linha de ingrediente** | nome, preço do pacote, qtd + unidade (g/ml/un), qtd usada, custo e lixeira; vira um mini-formulário no celular |
+| **Linha de matéria-prima** | nome, preço do pacote, qtd + unidade (g/ml/un), qtd usada, custo e lixeira; vira um mini-formulário no celular |
 | **Campo + slider** | número editável sincronizado com um `range`; polegar âmbar |
 | **Atalhos (chips)** | botões de pílula; o selecionado fica âmbar cheio |
 | **Card de preço** | escuro, preço grande, *toggle* de arredondamento, 3 métricas (Custo · Lucro · Ponto de equilíbrio), explicação do ponto de equilíbrio |
@@ -89,6 +89,6 @@ A cor é **fixa por categoria** em toda a interface: seção, selo de subtotal e
 ## Regras de acessibilidade
 
 - Toda área de toque tem **pelo menos 44 × 44 px** no celular.
-- Todo `input` tem um `label` associado. Hoje as linhas de ingrediente geradas por JS não têm (BL-10).
+- Todo `input` tem um `label` associado. As linhas de matéria-prima geradas por JS usam `aria-label` (BL-10).
 - Cor nunca é a única informação: cada fatia tem texto na legenda.
 - Respeitar `env(safe-area-inset-*)` (iPhone com entalhe), como o protótipo já faz.

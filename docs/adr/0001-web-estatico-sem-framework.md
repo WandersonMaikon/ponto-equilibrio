@@ -20,7 +20,7 @@ O protótipo é um único HTML com JS puro e Tailwind compilado, e já funciona 
 
 | Opção | Por que não agora |
 |---|---|
-| React/Vue + Vite | Mais peso e complexidade para uma tela. Fica para reavaliar na fase 2 se o caderno de receitas pedir roteamento e componentes reutilizáveis |
+| React/Vue + Vite | Mais peso e complexidade para uma tela. Fica para reavaliar na fase 2 se o caderno de produtos pedir roteamento e componentes reutilizáveis |
 | App nativo / Flutter | Precisa de loja, ciclo de publicação e aparelho de teste. O PWA cobre a instalação |
 | Backend + banco | Não há dado compartilhado entre pessoas no MVP. Custo e privacidade |
 

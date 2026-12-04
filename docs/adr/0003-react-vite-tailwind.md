@@ -6,11 +6,12 @@
 
 ## Contexto
 
-O ADR-0001 escolheu JavaScript puro porque o MVP tem uma tela e cerca de 20 campos, e deixou para "reavaliar no início da fase 2". A fase 2 traz o caderno de receitas ([roadmap](../05-roadmap.md)):
+O ADR-0001 escolheu JavaScript puro porque o MVP tem uma tela e cerca de 20 campos, e deixou para "reavaliar no início da fase 2". A fase 2 traz o caderno de produtos ([roadmap](../05-roadmap.md)):
 
-- várias telas: Negócio, Insumos, Receitas, detalhe da receita;
-- listas que se repetem (insumos, ingredientes, receitas) e formulários parecidos entre si;
-- estado compartilhado: atualizar o preço da farinha recalcula todas as receitas.
+- várias telas: Negócio, Matérias-primas, Produtos, detalhe do produto;
+- listas que se repetem (matérias-primas, produtos) e formulários parecidos entre si;
+- tipos de produto como ponto de partida (BL-16);
+- estado compartilhado: atualizar o preço de uma matéria-prima recalcula todos os produtos.
 
 Com o DOM gerenciado à mão, cada tela nova repete o trabalho de render por região, delegação de eventos e cuidado com `innerHTML`. Migrar **antes** de construir a fase 2 custa menos do que reescrever depois.
 
@@ -73,7 +74,7 @@ O público usa celular, às vezes com internet ruim. O JavaScript da primeira ca
 
 1. Publicar a v0.2 como está, para ter uma versão no ar durante a migração.
 2. Criar a base com Vite e React na raiz, mantendo `src/core/`, `src/state/` e `tests/` como estão.
-3. Reescrever a tela atual em componentes, com o mesmo visual e o mesmo comportamento da v0.2. O caso de ouro (R$ 38,82 · 21 bolos) precisa aparecer igual.
+3. Reescrever a tela atual em componentes, com o mesmo visual e o mesmo comportamento da v0.2. O caso de ouro (R$ 38,82 · 21 unidades/mês) precisa aparecer igual. Aproveitar para trocar os nomes que ainda vêm da v0.2 (`ingredients.js`, `#ingredients-list`).
 4. Ligar o PWA com o aviso de nova versão e conferir o modo offline e a instalação num Android e num iPhone.
 5. Conferir o orçamento de peso e publicar no mesmo endereço da v0.2.
 6. Só então começar as funcionalidades da fase 2.
