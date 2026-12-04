@@ -60,9 +60,11 @@ Barra segmentada fina (8 px, pontas arredondadas, 2 px de espaço entre partes) 
 
 ### Tela Início (painel)
 
-- **Previsão do mês:** o único cartão escuro do app (`zinc-900` com brilho `accent` desfocado), para o número principal. "Fica para você" em ≥ 44 px; abaixo, faturamento, custos e lucro do negócio (verde, ou vermelho se negativo) e um medidor (`role="meter"`) dos custos fixos cobertos. Sem produto completo, mostra a pergunta e o atalho "Completar produto".
-- **Precisa da sua atenção:** até 6 itens (prejuízo, preço no mínimo, dado faltando, matéria-prima sem preço), cada um com selo e link; vazio, mostra "Tudo em dia".
-- **Números rápidos:** 4 cartões com ícone (o ícone some abaixo de `sm`); 2 colunas no celular, 4 no computador.
+Pensada para quem tem pouca intimidade com tecnologia: poucos números, rótulos curtos em palavras do dia a dia ("Vendas no mês", "Gastos no mês") e a explicação em texto embaixo de cada número, com letra de pelo menos 13 px.
+
+- **Previsão do mês:** o único cartão escuro do app (`zinc-900` com brilho `accent` desfocado, sem sombra, no mesmo plano dos outros). "Fica para você" em ≥ 44 px. Abaixo, três quadros com rótulo de uma linha, valor e explicação, para os valores ficarem alinhados: vendas, gastos e lucro do negócio (verde, ou vermelho se negativo, com a margem). Um medidor (`role="meter"`) mostra quanto as vendas já pagam dos custos fixos. Sem produto completo, mostra a pergunta e o atalho "Completar produto". No celular, rótulo e valor ficam na mesma linha.
+- **Precisa da sua atenção:** até 6 itens (prejuízo, preço no mínimo, dado faltando, matéria-prima sem preço), cada um com selo e link. Vazio, mostra "Tudo em dia" centralizado na altura do cartão e explica que os avisos aparecem ali.
+- **Números rápidos:** 3 cartões (produtos, sua hora vale, margem real média), na mesma grade de 3 colunas e com o mesmo espaço de 24 px do resto da tela; cada ícone tem um sentido só (caixa, relógio, porcentagem).
 - **Quanto cada produto deixa no mês:** barras horizontais ordenadas, numa cor só (`accent-600`), com o valor em texto na ponta; a largura vem do core (`barPct`).
 - **Para onde vai o preço:** barra segmentada alta (28 px, cantos de 4 px, 2 px entre partes) com o % escrito dentro quando cabe (≥ 11%) e legenda com R$; texto branco sobre `series-1/6/7` e `zinc-950` sobre as outras. Com mais de um produto completo, escolhe-se o produto numa lista.
 

@@ -44,19 +44,37 @@ function FirstSteps({ steps, onCreate }) {
   );
 }
 
+const METRIC_TONES = {
+  plain: { box: 'bg-white/5', label: 'text-zinc-300' },
+  gain: { box: 'bg-emerald-500/10 ring-1 ring-emerald-400/20', label: 'text-emerald-200' },
+  loss: { box: 'bg-red-500/15 ring-1 ring-red-400/30', label: 'text-red-200' },
+};
+
+/** Um número do cartão do mês: rótulo de uma linha, valor e explicação embaixo (os valores ficam alinhados). */
+function Metric({ label, value, note, tone = 'plain' }) {
+  const t = METRIC_TONES[tone];
+  return (
+    <div className={`grid grid-cols-[1fr_auto] items-baseline gap-x-3 rounded-lg px-4 py-3 sm:block ${t.box}`}>
+      <dt className={`text-sm ${t.label}`}>{label}</dt>
+      <dd className="text-lg font-semibold sm:mt-1 sm:text-xl">{value}</dd>
+      {note && <dd className="col-span-2 mt-0.5 text-[13px] text-zinc-400">{note}</dd>}
+    </div>
+  );
+}
+
 /** Cartão de destaque escuro (herdado do card de preço do protótipo): a previsão do mês. */
 function ForecastCard({ forecast, firstProductHref }) {
   const empty = forecast.products === 0;
   return (
     <section
       aria-labelledby="previsao-titulo"
-      className="relative overflow-hidden rounded-xl bg-gradient-to-br from-zinc-900 via-zinc-900 to-zinc-800 p-6 text-white shadow-lg ring-1 ring-zinc-900/5 lg:col-span-2"
+      className="relative overflow-hidden rounded-xl bg-gradient-to-br from-zinc-900 via-zinc-900 to-zinc-800 p-6 text-white ring-1 ring-zinc-900/5 lg:col-span-2"
     >
       <div aria-hidden="true" className="pointer-events-none absolute -top-20 -right-16 size-64 rounded-full bg-accent-500/25 blur-3xl" />
       <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 left-1/3 size-56 rounded-full bg-accent-700/20 blur-3xl" />
 
       <div className="relative">
-        <h2 id="previsao-titulo" className="text-xs font-semibold tracking-wider text-accent-200 uppercase">
+        <h2 id="previsao-titulo" className="text-[15px] font-semibold text-white">
           Previsão do mês
         </h2>
 
@@ -74,33 +92,26 @@ function ForecastCard({ forecast, firstProductHref }) {
           </div>
         ) : (
           <>
-            <p className="mt-3 text-sm text-zinc-400">Fica para você</p>
+            <p className="mt-4 text-base text-zinc-300">Fica para você</p>
             <p className="text-[2.75rem] leading-tight font-semibold tracking-tight sm:text-5xl">{formatBRL(forecast.forYou)}</p>
             <p className="mt-2 text-sm text-zinc-400">
-              seu trabalho + lucro, vendendo o previsto de {forecast.products === 1 ? '1 produto' : `${forecast.products} produtos`}
+              Seu trabalho mais o lucro, se vender o previsto {forecast.products === 1 ? 'do seu produto' : `dos ${forecast.products} produtos`}.
             </p>
 
-            <dl className="mt-6 grid grid-cols-1 gap-2.5 border-t border-white/10 pt-5 sm:grid-cols-3">
-              <div className="rounded-lg bg-white/5 px-4 py-3 max-sm:flex max-sm:items-baseline max-sm:justify-between max-sm:gap-3">
-                <dt className="text-xs text-zinc-400">Faturamento</dt>
-                <dd className="mt-1 shrink-0 text-lg font-semibold max-sm:mt-0">{formatBRL(forecast.revenue)}</dd>
-              </div>
-              <div className="rounded-lg bg-white/5 px-4 py-3 max-sm:flex max-sm:items-baseline max-sm:justify-between max-sm:gap-3">
-                <dt className="text-xs text-zinc-400">Custos<span className="max-sm:hidden"> (matéria-prima, gás, embalagem, taxas, fixos)</span></dt>
-                <dd className="mt-1 shrink-0 text-lg font-semibold max-sm:mt-0">{formatBRL(forecast.costs)}</dd>
-              </div>
-              <div className={`rounded-lg px-4 py-3 max-sm:flex max-sm:items-baseline max-sm:justify-between max-sm:gap-3 ${forecast.profit < 0 ? 'bg-red-500/15 ring-1 ring-red-400/30' : 'bg-emerald-500/10 ring-1 ring-emerald-400/20'}`}>
-                <dt className={`text-xs ${forecast.profit < 0 ? 'text-red-200' : 'text-emerald-200'}`}>Lucro do negócio</dt>
-                <dd className="mt-1 shrink-0 text-lg font-semibold max-sm:mt-0">
-                  {formatBRL(forecast.profit)}
-                  {forecast.marginPct !== null && <span className="ml-1.5 text-xs font-normal text-zinc-400">{formatPct(forecast.marginPct)}</span>}
-                </dd>
-              </div>
+            <dl className="mt-6 grid gap-3 border-t border-white/10 pt-5 sm:grid-cols-3">
+              <Metric label="Vendas no mês" value={formatBRL(forecast.revenue)} note="preço × quantidade prevista" />
+              <Metric label="Gastos no mês" value={formatBRL(forecast.costs)} note="matéria-prima, gás, embalagem, taxas e custos fixos" />
+              <Metric
+                label="Lucro do negócio"
+                value={formatBRL(forecast.profit)}
+                note={forecast.marginPct === null ? null : `margem de ${formatPct(forecast.marginPct)}`}
+                tone={forecast.profit < 0 ? 'loss' : 'gain'}
+              />
             </dl>
 
             <div className="mt-5">
-              <div className="flex items-baseline justify-between text-xs text-zinc-400">
-                <span>Custos fixos do mês ({formatBRL(forecast.fixedCosts)}) cobertos</span>
+              <div className="flex items-baseline justify-between gap-3 text-sm text-zinc-400">
+                <span>As vendas já pagam os custos fixos do mês ({formatBRL(forecast.fixedCosts)})</span>
                 <span className="font-medium text-zinc-200">{formatPct(forecast.fixedCostsCoveredPct)}</span>
               </div>
               <div
@@ -130,14 +141,14 @@ const ATTENTION = {
 
 function AttentionCard({ items }) {
   return (
-    <Card title="Precisa da sua atenção" bodyClassName="" className="flex flex-col">
+    <Card title="Precisa da sua atenção" bodyClassName="flex flex-1 flex-col" className="flex flex-col">
       {items.length === 0 ? (
         <div className="flex flex-1 flex-col items-center justify-center px-6 py-10 text-center">
-          <span className="grid size-10 place-items-center rounded-full bg-emerald-50 text-emerald-700">
-            <Icon name="check" className="size-5" />
+          <span className="grid size-12 place-items-center rounded-full bg-emerald-50 text-emerald-700">
+            <Icon name="check" className="size-6" />
           </span>
-          <p className="mt-3 font-medium text-zinc-900">Tudo em dia</p>
-          <p className="mt-0.5 text-[13px] text-zinc-500">Nenhum produto com dado faltando ou prejuízo.</p>
+          <p className="mt-3 text-lg font-semibold text-zinc-900">Tudo em dia</p>
+          <p className="mt-1 max-w-xs text-sm text-zinc-500">Nenhum produto com dado faltando ou prejuízo. Quando algo precisar de você, aparece aqui.</p>
         </div>
       ) : (
         <ul className="divide-y divide-zinc-100">
@@ -168,13 +179,13 @@ function Stat({ icon, label, value, note, to }) {
   const body = (
     <>
       <div className="flex items-center gap-2.5">
-        <span className="grid size-8 place-items-center rounded-lg bg-accent-50 text-accent-600 max-sm:hidden">
+        <span className="grid size-8 place-items-center rounded-lg bg-accent-50 text-accent-600">
           <Icon name={icon} className="size-4" />
         </span>
-        <p className="text-[13px] font-medium text-zinc-500">{label}</p>
+        <p className="text-sm font-medium text-zinc-600">{label}</p>
       </div>
-      <p className="mt-3 text-xl font-semibold tracking-tight text-zinc-900 sm:text-2xl">{value}</p>
-      {note && <p className="mt-0.5 text-xs text-zinc-500">{note}</p>}
+      <p className="mt-3 text-2xl font-semibold tracking-tight text-zinc-900">{value}</p>
+      {note && <p className="mt-0.5 text-sm text-zinc-500">{note}</p>}
     </>
   );
   return to ? (
@@ -351,12 +362,11 @@ export default function Home() {
         <AttentionCard items={attention} />
       </div>
 
-      <div className="my-6 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+      <div className="my-6 grid gap-6 sm:grid-cols-3">
         <Stat icon="box" label="Produtos" value={summary.total} note={`${summary.complete} com preço completo`} to={href.products} />
-        <Stat icon="layers" label="Matérias-primas" value={state.materials.length} note="no cadastro" to={href.materials} />
-        <Stat icon="store" label="Sua hora vale" value={rate === null ? '—' : formatBRL(rate)} note="pelo que quer ganhar no mês" to={href.business} />
+        <Stat icon="clock" label="Sua hora vale" value={rate === null ? '—' : formatBRL(rate)} note="pelo que quer ganhar no mês" to={href.business} />
         <Stat
-          icon="check"
+          icon="percent"
           label="Margem real média"
           value={summary.avgMarginPct === null ? '—' : formatPct(summary.avgMarginPct)}
           note="dos produtos completos"
