@@ -181,7 +181,7 @@ A incluir em [02-regras-de-negocio.md](02-regras-de-negocio.md) depois de aprova
 
 ## 12. Ordem sugerida
 
-1. **Fechar a fase 1 e publicar a v0.3** (BL-13 ✅, BL-14 ✅, teste em celular). No teste com pessoas reais, observar como elas cadastram e onde travam.
+1. **Fechar a fase 1 e publicar a v0.3** (BL-13 ✅, BL-14 ✅, publicado ✅, falta o teste em celular). No teste com pessoas reais, observar como elas cadastram e onde travam.
 2. ~~Decidir as questões em aberto e o ADR-0003.~~ Feito em 2026-12-03.
 3. **Migrar para React** (ADR-0003).
 4. **Caderno de produtos:** negócio, matérias-primas, produtos, conversão de unidades, primeiro uso guiado, backup e migração da v0.3.

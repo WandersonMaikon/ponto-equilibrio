@@ -6,7 +6,9 @@ O cálculo inclui matéria-prima, gás, energia, embalagem, **o valor do seu tem
 
 ## Status
 
-🟡 **v0.3: MVP da Fase 1 pronto para testar.** O app é instalável, funciona offline, salva no aparelho e compartilha o resumo. Desde a v0.3 serve para qualquer produto, com rendimento e unidade de venda. Falta testar em celulares reais e publicar. Ver o [roadmap](docs/05-roadmap.md).
+🟡 **v0.3: MVP da Fase 1 pronto para testar.** O app é instalável, funciona offline, salva no aparelho e compartilha o resumo. Desde a v0.3 serve para qualquer produto, com rendimento e unidade de venda. Falta testar em celulares reais. Ver o [roadmap](docs/05-roadmap.md).
+
+**Usar agora:** https://wandersonmaikon.github.io/ponto-equilibrio/ (GitHub Pages; cada push na `main` publica de novo).
 
 ## Rodar
 

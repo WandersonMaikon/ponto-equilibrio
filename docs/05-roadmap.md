@@ -20,7 +20,7 @@
 - [x] Qualquer produto: rendimento por produção e unidade de venda (BL-15, v0.3)
 - [x] Ajustes pequenos encontrados nos testes (BL-13, BL-14)
 - [ ] Testar num Android e num iPhone de verdade (instalar, modo avião, compartilhar)
-- [ ] Publicar em hospedagem estática (GitHub Pages, Netlify ou Cloudflare Pages)
+- [x] Publicar em hospedagem estática: GitHub Pages, https://wandersonmaikon.github.io/ponto-equilibrio/ (2026-12-03)
 - [ ] **Teste com 3 a 5 pessoas reais de pelo menos 3 áreas** (ex.: confeitaria, salgados, sabonete) e entrevistas curtas
 
 ## Fase 2: Caderno de produtos
