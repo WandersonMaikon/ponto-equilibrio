@@ -81,7 +81,7 @@ Hoje cada produto repete dados que são do negócio inteiro. Na fase 2 a separa�
 |---|---|---|
 | **Negócio** (1) | preço do botijão, tarifa kWh, ganho mensal, horas/mês, custos fixos, volume total | mudam junto para todos os produtos |
 | **Matéria-prima** (N) | nome, preço do pacote, qtd do pacote, unidade | o preço da farinha (ou da glicerina) é atualizado **uma vez** e vale para todos os produtos |
-| **Produto** (N) | nome, tipo de produto, itens (matéria-prima + qtd usada na produção), forno ou fogão (tipo, min), aparelhos (W, min), tempo ativo, rendimento e unidade de venda, embalagem, margem, taxa | o que muda de um produto para outro |
+| **Produto** (N) | nome, itens (matéria-prima + qtd usada na produção), forno ou fogão (tipo, min), aparelhos (W, min), tempo ativo, rendimento e unidade de venda, embalagem, margem, taxa | o que muda de um produto para outro |
 
 > ⚠️ Com vários produtos, o **rateio de custos fixos e o ponto de equilíbrio passam a ser do mix de produtos**, não de um produto só. Isso muda o RN-06 e o RN-10 e pede uma ADR própria antes da fase 3.
 

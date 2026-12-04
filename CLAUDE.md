@@ -4,7 +4,7 @@ Guia para agentes de IA que trabalham neste repositório.
 
 ## Projeto
 
-**Ponto Equilíbrio**: calculadora de precificação para **qualquer produto feito a partir de matéria-prima** (bolo, salgado, sabonete, vela, artesanato), pensada primeiro para celular e para funcionar offline. Público: quem produz em pequena escala para vender, no Brasil. Não use linguagem só de bolo ou de cozinha: o tipo de produto muda os padrões e as palavras, nunca a conta. Leia [docs/01-visao-produto.md](docs/01-visao-produto.md) antes de propor funcionalidades.
+**Ponto Equilíbrio**: calculadora de precificação para **qualquer produto feito a partir de matéria-prima** (bolo, salgado, sabonete, vela, artesanato), pensada primeiro para celular e para funcionar offline. Público: quem produz em pequena escala para vender, no Brasil. Não use linguagem só de bolo ou de cozinha. **Todo dado é informado pela própria pessoa:** o app não sugere produtos, matérias-primas nem preços, não usa IA e não traz modelos prontos; ele orienta com exemplos e dicas. Leia [docs/01-visao-produto.md](docs/01-visao-produto.md) e [docs/07-requisitos.md](docs/07-requisitos.md) antes de propor funcionalidades.
 
 ## Regras
 

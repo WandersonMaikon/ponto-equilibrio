@@ -10,7 +10,7 @@ O ADR-0001 escolheu JavaScript puro porque o MVP tem uma tela e cerca de 20 camp
 
 - várias telas: Negócio, Matérias-primas, Produtos, detalhe do produto;
 - listas que se repetem (matérias-primas, produtos) e formulários parecidos entre si;
-- tipos de produto como ponto de partida (BL-16);
+- primeiro uso vazio e cadastro guiado (BL-16);
 - estado compartilhado: atualizar o preço de uma matéria-prima recalcula todos os produtos.
 
 Com o DOM gerenciado à mão, cada tela nova repete o trabalho de render por região, delegação de eventos e cuidado com `innerHTML`. Migrar **antes** de construir a fase 2 custa menos do que reescrever depois.

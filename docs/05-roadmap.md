@@ -30,7 +30,7 @@
 - [ ] Migrar a interface para React + Vite + Tailwind ([ADR-0003](adr/0003-react-vite-tailwind.md), se aceita)
 - [ ] Separar Negócio, Matérias-primas e Produtos (ver [03-arquitetura.md](03-arquitetura.md#fase-2-caderno-de-produtos-separar-negócio-de-produto))
 - [ ] Biblioteca de matérias-primas: atualizou a farinha (ou a glicerina), todos os produtos atualizam
-- [ ] Tipos de produto como ponto de partida: Confeitaria, Salgados, Sabonete… (BL-16)
+- [ ] Primeiro uso vazio e cadastro guiado, sem produto de exemplo (BL-16)
 - [ ] Conversão de unidades: kg↔g, L↔ml, dúzia↔un (BL-07)
 - [ ] Duplicar produto ("Sabonete de lavanda" → "Sabonete de alecrim")
 - [ ] Exportar e importar backup (arquivo JSON)

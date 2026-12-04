@@ -20,7 +20,7 @@ Tipo: 🆕 funcionalidade · 🐞 defeito/inconsistência do protótipo · ♿ a
 | BL-13 | 🐞 | P3 | Botões do cabeçalho quebram linha no celular | 1 | |
 | BL-14 | 🔧 | P2 | Aviso de "nova versão disponível" do service worker | 1 | |
 | BL-15 | 🆕 | P1 | Qualquer produto: rendimento e unidade de venda | 1 | ✅ v0.3 |
-| BL-16 | 🆕 | P2 | Tipos de produto como ponto de partida | 2 | |
+| BL-16 | 🆕 | P2 | Primeiro uso vazio e cadastro guiado | 2 | |
 
 ---
 
@@ -117,10 +117,12 @@ O service worker usa *stale-while-revalidate*: uma versão nova só aparece no *
 - [x] Formato salvo v2, com migração v1 → v2 que mantém o preço (teste)
 - [x] Caso de ouro igual: R$ 38,82 · 21 por mês
 
-### BL-16 · Tipos de produto como ponto de partida
-**Como** quem faz sabonete (ou salgado, ou crochê), **quero** começar de um modelo com valores e palavras do meu ramo **para** não precisar apagar um bolo de exemplo.
+### BL-16 · Primeiro uso vazio e cadastro guiado
+**Como** quem produz qualquer coisa, **quero** começar com o app vazio e ter orientação no cadastro **para** não precisar apagar um produto de exemplo que não é o meu.
 
-- [ ] Escolher o tipo ao criar um produto: Confeitaria, Salgados, Bebidas e conservas, Cuidados pessoais, Artesanato, Outro
-- [ ] Cada tipo traz padrões realistas (matérias-primas de exemplo, forno ou não, unidade de venda) e as palavras da tela ("receita" ou "fórmula", "fornada" ou "produção")
-- [ ] O tipo **não muda a conta** (princípio 1 da visão); tudo pode ser editado depois
-- [ ] Padrões de cada tipo revisados com pelo menos uma pessoa do ramo
+- [ ] Primeiro acesso sem produto de exemplo: uma frase explica o app e leva ao primeiro passo
+- [ ] Ordem guiada: dados do negócio → matérias-primas → produto (pode pular e voltar)
+- [ ] Cada campo tem exemplo (placeholder) e dica com valor de referência; nada vem preenchido no lugar da pessoa
+- [ ] Enquanto faltar dado obrigatório, o app mostra o que falta em vez de um preço incompleto (RF-16, RN-15)
+- [ ] O app não sugere produtos, matérias-primas, quantidades nem preços (sem IA, sem modelos prontos)
+- [ ] Meta no teste com pessoas reais: primeiro preço com os próprios dados em < 3 minutos

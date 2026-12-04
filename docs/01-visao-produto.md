@@ -53,18 +53,18 @@ Estes perfis orientam as decisões até os testes com pessoas reais (ver [05-roa
 | Saber quanto cobrar | **Preço sugerido** calculado "por dentro", que garante a margem real mesmo com taxas |
 | Entender se compensa | **Lucro por unidade** e **ponto de equilíbrio** mensal |
 | Valorizar o próprio trabalho | **Mão de obra** como custo, a partir do quanto a pessoa quer ganhar por mês |
-| Não esquecer nenhum custo | Matéria-prima, energia, gás, embalagem e custos fixos rateados, com padrões de partida para cada tipo de produto |
+| Não esquecer nenhum custo | Matéria-prima, energia, gás, embalagem e custos fixos rateados, com uma dica em cada campo |
 | Vender do jeito que já vende | Preço por unidade, dúzia, cento, quilo ou fatia, a partir do rendimento de cada produção |
 | Explicar o preço ao cliente | **Composição visual** do preço e um resumo pronto para compartilhar |
 
 ## 4. Princípios do produto
 
-1. **Um modelo de cálculo para qualquer produto.** Nada no cálculo é específico de bolo, de comida ou de artesanato. O tipo de produto só muda os **padrões de partida** e as **palavras** usadas na tela.
+1. **Um modelo de cálculo para qualquer produto.** Nada no cálculo é específico de bolo, de comida ou de artesanato.
 2. **Custos que não se aplicam ficam fora do caminho.** Quem faz crochê não usa forno. Cada custo de produção (gás, energia, equipamento) é opcional e só aparece quando faz sentido.
 3. **Celular primeiro.** Cada tela é pensada para uma mão e um polegar. Áreas de toque de pelo menos 44 px e campos de 16 px (para o iPhone não dar zoom).
 4. **Funciona sem internet.** Cozinha, ateliê e feira nem sempre têm sinal bom. Nenhuma função essencial depende de rede.
 5. **Resposta imediata.** Cada número digitado atualiza o preço na hora. Não existe botão "Calcular".
-6. **Padrões que ensinam.** Os valores iniciais são realistas para o tipo de produto escolhido, e cada fórmula aparece em uma dica. A pessoa aprende a precificar usando o app.
+6. **A pessoa informa, o app orienta.** Todos os dados (negócio, matérias-primas, produtos) são cadastrados pela própria pessoa. O app não sugere valores, não usa IA e não traz modelos prontos: cada campo tem um exemplo e uma dica com valor de referência, e cada fórmula aparece explicada. A pessoa aprende a precificar usando o app.
 7. **Linguagem de quem produz, não do contador.** "Quanto você quer ganhar por mês", e não "pró-labore"; "quantas unidades rende", e não "lote econômico".
 8. **Os dados são da pessoa.** Ficam no aparelho dela. Sem cadastro obrigatório ([ADR-0002](adr/0002-dados-locais-no-aparelho.md)).
 
@@ -74,7 +74,7 @@ Estes perfis orientam as decisões até os testes com pessoas reais (ver [05-roa
 
 - Calcular o preço de um produto a partir de: matérias-primas (quanto se paga pelo pacote e quanto se usa), custos de produção opcionais (energia, gás, equipamento), embalagem, tempo de trabalho, custos fixos rateados, margem e taxas de venda.
 - **Rendimento:** uma produção rende N unidades, e o preço sai por unidade e na forma de venda escolhida (dúzia, cento, quilo, fatia).
-- **Tipos de produto como ponto de partida:** escolher, por exemplo, "Confeitaria", "Salgados" ou "Sabonete" preenche padrões e vocabulário, e tudo pode ser editado depois.
+- **Cadastro feito pela pessoa:** negócio, matérias-primas e produtos. O primeiro uso começa vazio, com orientação.
 - Ponto de equilíbrio e projeção mensal.
 - Salvar automaticamente no aparelho.
 - Compartilhar o resumo (WhatsApp, área de transferência).
@@ -82,6 +82,7 @@ Estes perfis orientam as decisões até os testes com pessoas reais (ver [05-roa
 
 ### Fora do escopo (por enquanto)
 
+- Sugestão automática de produtos, matérias-primas, quantidades ou preços (por IA ou por modelos prontos). Os dados são sempre da pessoa.
 - Revenda de produtos comprados prontos, sem transformação de matéria-prima.
 - Precificação de serviços (manicure, aulas, consertos).
 - Controle de estoque, pedidos, agenda de entregas.
@@ -100,7 +101,7 @@ A estrutura da conta da v0.2 serve para qualquer produto (custo total, precifica
 - **Forno como custo de produção fixo:** precisa virar opcional, ao lado de outros (energia de aparelhos, equipamento).
 - **Rendimento só no forno:** hoje a matéria-prima é lançada por unidade e só o forno é dividido pela fornada. Para 50 brigadeiros ou 12 sabonetes, a pessoa precisa lançar a matéria-prima **da produção inteira** e dividir tudo pelo rendimento. Isso muda o modelo de cálculo e o caso de ouro, e pede atualização das regras de negócio e dos testes.
 
-Na v0.3 essa adaptação foi feita: regras de negócio (RN-00), código, interface e documentos (BL-15). Os modelos por tipo de produto ficam para a fase 2 (BL-16).
+Na v0.3 essa adaptação foi feita: regras de negócio (RN-00), código, interface e documentos (BL-15). O primeiro uso vazio e guiado, sem o bolo de exemplo, fica para a fase 2 (BL-16).
 
 ## 6. Como vamos medir sucesso
 
@@ -130,4 +131,3 @@ Na v0.3 essa adaptação foi feita: regras de negócio (RN-00), código, interfa
 | **Margem de contribuição** | Preço − custos variáveis. Quanto cada unidade vendida "sobra" para pagar os custos fixos |
 | **Ponto de equilíbrio** | Quantas unidades por mês pagam todos os custos fixos. Acima disso, cada unidade vendida dá lucro |
 | **Custos fixos** | Despesas mensais que existem com ou sem venda: MEI, internet, água, aluguel |
-| **Tipo de produto** | Um modelo de partida (ex.: Confeitaria, Salgados, Sabonete) com padrões e palavras próprios. Não muda a conta |

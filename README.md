@@ -44,4 +44,5 @@ docs/          visão, regras, arquitetura, design, roadmap, backlog, ADRs
 | [04 · Design system](docs/04-design-system.md) | tipografia, cores, componentes, pontos de quebra |
 | [05 · Roadmap](docs/05-roadmap.md) | fases 0 a 4 |
 | [06 · Backlog](docs/06-backlog.md) | histórias com critérios de aceite e defeitos encontrados no protótipo |
+| [07 · Requisitos](docs/07-requisitos.md) | o que o sistema deve fazer, o que falta, conflitos e questões em aberto |
 | [ADRs](docs/adr/) | decisões de arquitetura |
