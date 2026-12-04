@@ -28,6 +28,11 @@ export function unitName(unitKey) {
   return (SALE_UNITS[unitKey] ?? SALE_UNITS.un).singular;
 }
 
+/** Nome da unidade de venda no plural: "unidades", "fatias", "kg". */
+export function unitPluralName(unitKey) {
+  return (SALE_UNITS[unitKey] ?? SALE_UNITS.un).plural;
+}
+
 /** Quantidade com a unidade de venda: "1 unidade", "21 fatias", "2,5 kg". */
 export function formatUnits(count, unitKey) {
   const unit = SALE_UNITS[unitKey] ?? SALE_UNITS.un;

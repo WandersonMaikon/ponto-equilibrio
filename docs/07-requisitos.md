@@ -87,6 +87,7 @@ Situação: ✅ existe · 🔁 existe, mas muda · 🆕 novo.
 |---|---|---|---|---|
 | RF-17 | Calcular custo, preço sugerido "por dentro", lucro, markup e ponto de equilíbrio por unidade de venda (RN-00 a RN-12) | Deve | 1 | ✅ |
 | RF-18 | Mostrar a composição do preço e a projeção mensal | Deve | 1 | ✅ |
+| RF-28 | Tela do ponto de equilíbrio de cada produto, com gráfico de vendas × gastos e simulador de quantidade (RN-17, BL-18) | Deve | 2 | ✅ v0.4 |
 | RF-19 | Avisar quando as horas do mês não comportam o volume estimado (BL-06) | Deveria | 3 | 🆕 |
 | RF-20 | Ponto de equilíbrio do mix de produtos (pede ADR) | Deveria | 3 | 🆕 |
 | RF-21 | Simular "e se": e se uma matéria-prima subir 20%? e se eu vender por aplicativo? | Poderia | 3 | 🆕 |

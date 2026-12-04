@@ -256,12 +256,54 @@ test('copiar a ficha do produto para a área de transferência', async ({ page, 
   expect(text).toMatch(/PREÇO DE VENDA SUGERIDO: R\$\s38,82/);
 });
 
+test('ponto de equilíbrio: quanto vender, simulação e tabela (RN-10, RN-17)', async ({ page }) => {
+  await openWithSaved(page, V2_GOLDEN, '#/produtos/p1');
+  await expect(result(page)).toContainText('21 unidades por mês');
+  await result(page).getByRole('link', { name: 'Ver gráfico e simular' }).click();
+
+  await expect(page.getByRole('heading', { name: 'Ponto de equilíbrio', level: 1 })).toBeVisible();
+  const answer = page.getByRole('region', { name: 'Bolo de laranja' });
+  await expect(answer).toContainText('21 unidades');
+  await expect(answer).toContainText('79 unidades a mais');
+  await expect(page.getByRole('meter', { name: 'Previsto em relação ao ponto de equilíbrio' })).toHaveAttribute('aria-valuenow', '100');
+
+  // Simulador: começa no previsto (100) e bate com a previsão do mês
+  const sim = page.getByRole('region', { name: 'E se eu vender…' });
+  await expect(sim.getByLabel('Quantidade no mês (unidades)')).toHaveValue('100');
+  await expect(sim).toContainText(/Lucro de R\$\s1\.164,73/);
+  await expect(sim).toContainText(brl('2.264,73'));
+
+  await sim.getByLabel('Quantidade no mês (unidades)').fill('12');
+  await expect(sim).toContainText(/Prejuízo de R\$\s124,23/);
+  await sim.getByRole('button', { name: 'Uma a mais' }).click();
+  await expect(sim.getByLabel('Quantidade no mês (unidades)')).toHaveValue('13');
+  await sim.getByRole('button', { name: /Voltar ao previsto/ }).click();
+  await expect(sim.getByLabel('Quantidade no mês (unidades)')).toHaveValue('100');
+
+  // Tabela do gráfico
+  await page.getByRole('button', { name: 'Ver em tabela' }).click();
+  await expect(page.getByRole('row', { name: /21 unidades ponto de equilíbrio/ })).toContainText(brl('815,31'));
+  await expect(page.getByRole('row', { name: /0 unidades/ }).first()).toContainText(brl('300,00'));
+  await page.getByRole('button', { name: 'Ver gráfico' }).click();
+  await expect(page.getByText('Quantidade vendida no mês (unidades)')).toBeVisible();
+
+  // Pelo menu também chega
+  await page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Ponto de equilíbrio' }).click();
+  await expect(answer).toContainText('21 unidades');
+});
+
+test('ponto de equilíbrio sem produto completo explica o que fazer', async ({ page }) => {
+  await page.goto('#/equilibrio');
+  await expect(page.getByRole('heading', { name: 'Nenhum produto com preço completo' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Ver produtos' })).toBeVisible();
+});
+
 test('páginas sem erro no console e com CSP ativa', async ({ page }) => {
   const errors = collectConsoleErrors(page);
   await openWithSaved(page, V2_GOLDEN);
   const csp = await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content');
   expect(csp).toContain("default-src 'self'");
-  for (const path of ['#/', '#/produtos', '#/produtos/p1', '#/materias-primas', '#/negocio']) {
+  for (const path of ['#/', '#/produtos', '#/produtos/p1', '#/materias-primas', '#/equilibrio', '#/negocio']) {
     await page.goto(path);
     await expect(page.locator('h1')).toBeVisible();
   }
@@ -281,6 +323,9 @@ test.describe('offline', () => {
     await expect(page.getByRole('link', { name: /Bolo de laranja/ })).toContainText(brl('38,82'));
     await page.goto('#/materias-primas');
     await expect(page.getByRole('row', { name: /Farinha de trigo/ })).toBeVisible();
+    // a tela do ponto de equilíbrio é um arquivo à parte: também precisa abrir offline
+    await page.goto('#/equilibrio');
+    await expect(page.getByRole('region', { name: 'Bolo de laranja' })).toContainText('21 unidades');
     await context.setOffline(false);
   });
 });

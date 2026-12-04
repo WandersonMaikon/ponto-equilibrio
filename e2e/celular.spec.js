@@ -2,7 +2,7 @@
 import { test, expect } from '@playwright/test';
 import { V2_GOLDEN, brl, expectNoHorizontalScroll, openWithSaved } from './helpers.js';
 
-const PAGES = ['#/', '#/produtos', '#/produtos/p1', '#/materias-primas', '#/negocio'];
+const PAGES = ['#/', '#/produtos', '#/produtos/p1', '#/materias-primas', '#/equilibrio', '#/negocio'];
 
 test('nenhuma página rola para o lado', async ({ page }) => {
   await openWithSaved(page, V2_GOLDEN);

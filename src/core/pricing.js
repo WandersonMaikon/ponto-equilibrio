@@ -197,6 +197,7 @@ export function calculatePricing(input) {
     markup,
     variableCostUnit,
     contributionMargin,
+    monthlyFixedCosts,
     breakEvenUnits,
     projectedRevenue,
     projectedTotalGain,

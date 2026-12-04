@@ -37,6 +37,8 @@
 - [x] Exportar e importar backup (arquivo JSON)
 - [x] Publicar a v0.4: GitHub Actions gera o `dist/` e o Pages passa a servir o build (2026-12-04)
 - [x] Testes de interface (Playwright) para os fluxos principais, rodando no CI antes de publicar (ADR-0004)
+- [x] Início como painel do mês: previsão, avisos e gráficos (RN-16)
+- [x] Tela do ponto de equilíbrio com gráfico e simulador (BL-18, RN-17)
 
 ## Fase 3: Visão do negócio
 

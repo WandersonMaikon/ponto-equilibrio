@@ -125,7 +125,7 @@ margem_contribuição = preço_final − custo_variável_unit
 ponto_equilíbrio    = teto(despesas_fixas_mensais ÷ margem_contribuição)
 ```
 
-- Se `margem_contribuição ≤ 0`, o ponto de equilíbrio **não existe** (a UI mostra "N/A" e um aviso).
+- Se `margem_contribuição ≤ 0`, o ponto de equilíbrio **não existe**: a tela explica que, com esse preço, vender mais só aumenta o prejuízo.
 - A mão de obra conta como **custo variável**, porque é o pagamento por unidade produzida.
 - O resultado é em unidades de venda por mês (ex.: "21 unidades", "8 centos", "15 kg").
 
@@ -178,6 +178,21 @@ Com vários produtos, os dados do **negócio** (ganho mensal, horas, custos fixo
 - **RN-14 · Excluir matéria-prima em uso:** pede confirmação e lista os produtos afetados. Ao confirmar, ela sai do cadastro e da composição desses produtos (dá para desfazer logo em seguida).
 - **RN-15 · Campo vazio não é zero:** campo obrigatório vazio não entra como 0; o app lista o que falta e só mostra o preço quando a lista está vazia. Zero digitado é resposta válida. São obrigatórios: ganho mensal, horas por mês (≥ 1), custos fixos (pode ser 0), nome, rendimento (> 0), pelo menos uma matéria-prima com preço, tamanho e quantidade usada, tempo de trabalho, volume mensal (≥ 1). Só quando usados: tempo e consumo/potência do forno ou fogão, preço do botijão (gás), tarifa (forno elétrico ou aparelhos). Opcionais (vazio = 0): aparelhos, embalagem.
 - **RN-16 · Previsão do mês (tela Início):** soma só os produtos completos. Faturamento = Σ preço × volume. Cada produto deixa a sua margem de contribuição (preço − matéria-prima, gás e energia, embalagem, taxas e seu trabalho) × volume; os **custos fixos do mês saem uma vez só**, do total. Lucro do negócio = Σ margens de contribuição − custos fixos; "fica para você" = lucro + Σ seu trabalho × volume; custos = faturamento − fica para você. "Custos fixos cobertos" = Σ margens ÷ custos fixos, até 100%. Com um produto só, a previsão bate com a projeção da ficha (caso de ouro: R$ 3.882,43 de faturamento e R$ 2.264,73 para você). Os preços **não** mudam: cada produto continua com o rateio próprio de RN-06; preço pelo mix exige uma ADR (fase 3). `monthlyForecast`, `productLeftovers` e `attentionItems` em `src/core/catalog.js`.
+- **RN-17 · Tela do ponto de equilíbrio (por produto):** usa os números de RN-10 sobre o preço praticado. Para uma quantidade `q` vendida no mês:
+  ```
+  vendas(q)        = preço_final × q
+  gastos(q)        = custo_variável_unit × q + despesas_fixas_mensais
+  resultado(q)     = vendas(q) − gastos(q)          (lucro se > 0, prejuízo se < 0)
+  fica_para_você(q) = resultado(q) + mão_de_obra × q
+  ```
+  - O ponto de equilíbrio é onde `vendas = gastos`; a tela mostra o número inteiro de RN-10 (arredondado para cima) e o quanto ele dá em vendas.
+  - "Cada unidade a mais deixa" = margem de contribuição.
+  - **Folga** = volume previsto − ponto de equilíbrio (negativa = quanto falta vender); o medidor mostra previsto ÷ ponto de equilíbrio, até 100%.
+  - Com `q` igual ao volume previsto, `resultado` é o lucro do negócio e `fica_para_você` bate com a projeção (RN-11) e com a previsão do Início (RN-16): caso de ouro, R$ 1.164,73 e R$ 2.264,73.
+  - Sem custos fixos, o ponto de equilíbrio é 0: qualquer venda já dá lucro.
+  - O **simulador** ("E se eu vender…") só muda `q` na tela; não altera o produto nem o volume previsto.
+  - O gráfico desenha `vendas(q)` e `gastos(q)` de 0 até um número redondo um pouco acima do maior entre previsto, ponto de equilíbrio e simulação. A área entre as linhas antes do cruzamento é o prejuízo; depois, o lucro. Funções em `src/core/breakeven.js` (`monthAt`, `breakEvenSummary`, `breakEvenChart`, `breakEvenTable`).
+  - O ponto de equilíbrio de **vários produtos juntos** (mix) continua pendente (RF-20, pede ADR).
 - **Padrões do negócio:** margem e taxa de um produto novo partem dos padrões do negócio (30% e 0%); depois, cada produto tem a sua.
 
 ## Valores padrão e limites

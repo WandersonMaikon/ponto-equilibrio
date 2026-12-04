@@ -13,7 +13,8 @@ src/
   core/                    ← regras de negócio PURAS (sem React, sem DOM), testadas
     pricing.js             ← motor de cálculo (RN-00..RN-12), DEFAULT_INPUT = caso de ouro
     units.js               ← unidades g/kg/ml/L/un/dúzia e conversão para a base
-    catalog.js             ← caderno → entrada do motor; o que falta (RN-15); RN-13/14; resumos
+    catalog.js             ← caderno → entrada do motor; o que falta (RN-15); RN-13/14; resumos; previsão do mês (RN-16)
+    breakeven.js           ← ponto de equilíbrio de um produto: mês por quantidade, gráfico em %, tabela (RN-17)
     format.js              ← formatBRL, formatPct, parseDecimal (vírgula), formatInputNumber
     summary.js             ← texto da ficha para compartilhar
   state/
@@ -21,13 +22,13 @@ src/
     reducer.js             ← ações do caderno (puro: id e horário vêm na ação)
   app/                     ← interface React
     main.jsx, App.jsx      ← provedores e troca de página
-    router.js              ← rotas com # (#/, #/produtos, #/produtos/:id, #/materias-primas, #/negocio)
+    router.js              ← rotas com # (#/, #/produtos, #/produtos/:id, #/materias-primas, #/equilibrio[/:id], #/negocio)
     store.jsx              ← contexto + useReducer; salva com espera de 300 ms e ao sair da página; avisos e "Desfazer"
     pricing.js             ← usePricedProducts (chama o core), useCreateProduct
     styles.css             ← Tailwind 4, tokens e componentes base
     fonts/                 ← Inter variável (OFL), empacotada pelo Vite
     components/            ← ui.jsx (Button, Field, NumberInput, Dialog…), Layout, MaterialDialog, ResultPanel, UpdatePrompt
-    pages/                 ← Home, Products, ProductEditor, Materials, Business
+    pages/                 ← Home, Products, ProductEditor, Materials, BreakEven (carregada à parte, com lazy), Business
 tests/                     ← pricing, catalog (com units e format), storage, reducer, summary, router
 e2e/                       ← testes de interface (Playwright): painel.spec.js (computador), celular.spec.js
 playwright.config.js       ← build + preview na porta 4174; perfis computador e celular

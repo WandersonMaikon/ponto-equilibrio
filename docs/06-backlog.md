@@ -22,6 +22,7 @@ Tipo: 🆕 funcionalidade · 🐞 defeito/inconsistência do protótipo · ♿ a
 | BL-15 | 🆕 | P1 | Qualquer produto: rendimento e unidade de venda | 1 | ✅ v0.3 |
 | BL-16 | 🆕 | P2 | Primeiro uso vazio e cadastro guiado | 2 | |
 | BL-17 | 🐞 | P3 | Ícone e logo ainda são um bolo | 2 | ✅ v0.4 |
+| BL-18 | 🆕 | P1 | Tela do ponto de equilíbrio, com gráfico e simulador | 2 | ✅ v0.4 |
 
 ---
 
@@ -132,3 +133,15 @@ O service worker usa *stale-while-revalidate*: uma versão nova só aparece no *
 O ícone do app (`public/icons/`) desenha um bolo (o painel já usa uma balança no cabeçalho), mas o app serve para qualquer produto ([visão](01-visao-produto.md)).
 - [x] Novo símbolo neutro, ligado a preço ou equilíbrio: balança com o travessão nivelado, branca sobre o índigo do painel; o cabeçalho usa o mesmo ícone
 - [x] Gerar de novo os PNGs (32, 180, 192, 512 e *maskable*) e o `icon.svg`, todos pelo `scripts/gerar-icones.py` (Python + Pillow), a partir de uma geometria só
+
+### BL-18 · Tela do ponto de equilíbrio, com gráfico e simulador
+**Como** quem produz para vender, **quero** ver quantas unidades preciso vender por mês para não ter prejuízo, e o que acontece se eu vender mais ou menos, **para** saber se o negócio se paga. No protótipo, o ponto de equilíbrio era um dos três números do cartão de preço; na v0.4 tinha virado uma linha de texto na ficha.
+
+- [x] Item "Ponto de equilíbrio" no menu (`#/equilibrio`), escolhendo o produto entre os completos
+- [x] Resposta em letras grandes: "venda pelo menos 21 unidades por mês", quanto isso dá em vendas e quanto cada unidade a mais deixa (RN-17)
+- [x] Comparação com o previsto: folga ou quanto falta, com medidor
+- [x] Gráfico de vendas × gastos com as áreas de prejuízo e lucro, o ponto marcado, o previsto e a simulação; tabela como alternativa
+- [x] Simulador "E se eu vender…" com − e +, que não muda o produto
+- [x] Preço que não cobre o custo variável: explica que não há ponto de equilíbrio; sem custos fixos: qualquer venda dá lucro
+- [x] Ficha do produto com o número em destaque e o link "Ver gráfico e simular"
+- [x] Números só do core (`src/core/breakeven.js`), com testes; teste de interface no computador, no celular e sem internet

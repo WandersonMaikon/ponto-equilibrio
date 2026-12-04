@@ -2,6 +2,7 @@
 // que o core calculou; com dado faltando, mostra o que falta (RF-16, RN-15).
 import { buildSummary } from '../../core/summary.js';
 import { formatBRL, formatPct, formatUnits, unitName } from '../../core/format.js';
+import { href } from '../router.js';
 import { useToast } from '../store.jsx';
 import { Button, Icon } from './ui.jsx';
 
@@ -140,16 +141,20 @@ export default function ResultPanel({ product, result: r, issues, onIssue }) {
       <div className="space-y-4 p-5 text-[13px]">
         <div>
           <p className="font-medium text-zinc-700">Ponto de equilíbrio</p>
-          <p className="mt-0.5 text-zinc-600">
-            {r.breakEvenUnits === null ? (
-              'Com esse preço não dá para cobrir os custos fixos. Reveja o preço ou os custos.'
-            ) : (
-              <>
-                Venda pelo menos <strong className="tabular font-semibold text-zinc-900">{formatUnits(r.breakEvenUnits, r.saleUnit)}</strong> por mês para
-                pagar os custos fixos.
-              </>
-            )}
-          </p>
+          {r.breakEvenUnits === null ? (
+            <p className="mt-0.5 text-zinc-600">Com esse preço não dá para cobrir os custos fixos. Reveja o preço ou os custos.</p>
+          ) : (
+            <>
+              <p className="tabular mt-0.5 text-lg font-semibold text-zinc-900">{formatUnits(r.breakEvenUnits, r.saleUnit)} por mês</p>
+              <p className="text-zinc-600">É o mínimo para pagar os custos fixos. Daí para cima, é lucro.</p>
+            </>
+          )}
+          {product && (
+            <a href={href.breakEven(product.id)} className="mt-1.5 inline-flex items-center gap-1 font-medium text-accent-700 hover:underline">
+              Ver gráfico e simular
+              <Icon name="chevronRight" className="size-3.5" />
+            </a>
+          )}
         </div>
         <div>
           <p className="font-medium text-zinc-700">Vendendo {formatUnits(r.fixed.monthlyVolume, r.saleUnit)} por mês</p>

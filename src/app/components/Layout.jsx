@@ -22,6 +22,7 @@ function Nav({ active, onNavigate }) {
     { key: 'home', label: 'Início', icon: 'home', to: href.home },
     { key: 'products', label: 'Produtos', icon: 'box', to: href.products, count: state.products.length },
     { key: 'materials', label: 'Matérias-primas', icon: 'layers', to: href.materials, count: state.materials.length },
+    { key: 'breakeven', label: 'Ponto de equilíbrio', icon: 'scale', to: href.breakEven() },
     { key: 'business', label: 'Negócio', icon: 'store', to: href.business },
   ];
   return (

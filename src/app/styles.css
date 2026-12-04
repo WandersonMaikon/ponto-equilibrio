@@ -90,6 +90,10 @@
   .table th {
     @apply border-b border-zinc-200 bg-zinc-50/60 px-4 py-2.5 text-xs font-medium text-zinc-500;
   }
+  /* Cabeçalho de linha (th scope="row") tem cara de célula comum. */
+  .table tbody th {
+    @apply border-zinc-100 bg-transparent py-3 text-sm font-normal text-zinc-900;
+  }
   .table td {
     @apply border-b border-zinc-100 px-4 py-3 align-middle;
   }

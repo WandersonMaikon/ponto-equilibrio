@@ -68,6 +68,14 @@ Pensada para quem tem pouca intimidade com tecnologia: poucos números, rótulos
 - **Quanto cada produto deixa no mês:** barras horizontais ordenadas, numa cor só (`accent-600`), com o valor em texto na ponta; a largura vem do core (`barPct`).
 - **Para onde vai o preço:** barra segmentada alta (28 px, cantos de 4 px, 2 px entre partes) com o % escrito dentro quando cabe (≥ 11%) e legenda com R$; texto branco sobre `series-1/6/7` e `zinc-950` sobre as outras. Com mais de um produto completo, escolhe-se o produto numa lista.
 
+### Tela Ponto de equilíbrio
+
+Item próprio no menu (ícone de balança), entre Matérias-primas e Negócio. A ficha do produto mostra o número em destaque e o link "Ver gráfico e simular".
+
+- **Resposta:** cartão escuro, igual ao do Início. "Para não ter prejuízo, venda pelo menos" e o número em ≥ 44 px ("21 unidades por mês"), com quanto isso dá em vendas e quanto cada unidade a mais deixa. Três quadros: preço de venda, gasto por unidade e custos fixos do mês. Um medidor compara o previsto com o necessário ("79 unidades a mais" em verde, ou "faltam 9" em vermelho).
+- **E se eu vender…:** campo de quantidade com botões − e + (44 px no toque), vendas, gastos, resultado (lucro em verde ou prejuízo em vermelho, sempre com ícone e texto, no mesmo tamanho dos outros valores) e quanto fica para você. "Voltar ao previsto" aparece quando a quantidade muda.
+- **Vendas e gastos no mês:** gráfico de duas linhas (vendas em `series-1`, gastos em `series-2`, 3 px) com legenda acima e um eixo só (R$). Área entre as linhas em vermelho claro antes do cruzamento e verde claro depois, com as palavras "Prejuízo" e "Lucro". O ponto de equilíbrio é um ponto escuro com anel branco e rótulo; o previsto é uma linha tracejada cinza e a simulação, uma linha `accent-600`, com rótulos no alto (o da simulação sobe uma linha quando os dois ficam perto). As posições vêm do core em % de um `viewBox` 0–100, com `vector-effect: non-scaling-stroke`. "Ver em tabela" troca o gráfico por uma tabela com algumas quantidades, o ponto de equilíbrio e o previsto; para leitor de tela, o gráfico tem um resumo em texto.
+
 ## Forma e espaço
 
 | Token | Uso |

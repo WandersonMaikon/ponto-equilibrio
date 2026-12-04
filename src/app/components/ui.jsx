@@ -25,6 +25,8 @@ const ICONS = {
   clipboard: ['M9 4h6v3H9z', 'M9 5H6v16h12V5h-3', 'M9 12h6', 'M9 16h4'],
   info: ['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', 'M12 11v5', 'M12 8h.01'],
   lock: ['M6 11h12v9H6z', 'M8.5 11V8a3.5 3.5 0 0 1 7 0v3'],
+  scale: ['M12 4v16', 'M8 20h8', 'M5 7h14', 'M6 7l-3 7h6L6 7z', 'M18 7l-3 7h6l-3-7z'],
+  minus: ['M5 12h14'],
   clock: ['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', 'M12 7v5l3.5 2'],
   percent: ['M19 5 5 19', 'M7 9.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z', 'M17 19.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z'],
 };
@@ -204,13 +206,15 @@ export function Segmented({ value, onChange, options, label, id }) {
 }
 
 export function Card({ title, description, actions, className = '', bodyClassName = 'p-5', id, children }) {
+  // id do título sem espaços: aria-labelledby separa ids por espaço.
+  const titleId = `${useId()}-titulo`;
   return (
-    <section className={`card ${className}`} id={id} aria-labelledby={title ? `${id ?? title}-title` : undefined}>
+    <section className={`card ${className}`} id={id} aria-labelledby={title ? titleId : undefined}>
       {(title || actions) && (
         <header className="flex flex-wrap items-start justify-between gap-3 border-b border-zinc-100 px-5 py-4">
           <div className="min-w-0">
             {title && (
-              <h2 id={`${id ?? title}-title`} className="text-[15px] font-semibold text-zinc-900">
+              <h2 id={titleId} className="text-[15px] font-semibold text-zinc-900">
                 {title}
               </h2>
             )}

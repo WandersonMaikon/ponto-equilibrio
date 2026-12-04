@@ -13,6 +13,7 @@ export function parseRoute(hash) {
   if (first === 'produtos') return second ? { name: 'product', id: second } : { name: 'products' };
   if (first === 'materias-primas') return { name: 'materials' };
   if (first === 'negocio') return { name: 'business' };
+  if (first === 'equilibrio') return second ? { name: 'breakeven', id: second } : { name: 'breakeven' };
   return { name: 'notfound' };
 }
 
@@ -22,6 +23,7 @@ export const href = {
   product: (id) => `#/produtos/${encodeURIComponent(id)}`,
   materials: '#/materias-primas',
   business: '#/negocio',
+  breakEven: (id) => (id ? `#/equilibrio/${encodeURIComponent(id)}` : '#/equilibrio'),
 };
 
 export function navigate(to) {
