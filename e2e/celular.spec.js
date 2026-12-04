@@ -30,7 +30,8 @@ test('listas viram cartões e a ficha mostra o preço antes do formulário', asy
   await expect(page.getByRole('link', { name: /Bolo de laranja/ })).toContainText(brl('38,82'));
 
   await page.getByRole('link', { name: /Bolo de laranja/ }).tap();
-  const price = page.getByText('Preço sugerido');
+  await expect(page.getByRole('heading', { name: 'Bolo de laranja', level: 1 })).toBeVisible();
+  const price = page.getByRole('complementary', { name: 'Resultado' }).getByText('Preço sugerido', { exact: true });
   const form = page.getByRole('heading', { name: 'Identificação' });
   const [priceBox, formBox] = [await price.boundingBox(), await form.boundingBox()];
   expect(priceBox.y).toBeLessThan(formBox.y);
