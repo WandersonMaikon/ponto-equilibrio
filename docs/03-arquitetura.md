@@ -29,6 +29,8 @@ src/
     components/            ← ui.jsx (Button, Field, NumberInput, Dialog…), Layout, MaterialDialog, ResultPanel, UpdatePrompt
     pages/                 ← Home, Products, ProductEditor, Materials, Business
 tests/                     ← pricing, catalog (com units e format), storage, reducer, summary, router
+e2e/                       ← testes de interface (Playwright): painel.spec.js (computador), celular.spec.js
+playwright.config.js       ← build + preview na porta 4174; perfis computador e celular
 ```
 
 ### Fluxo de dados (mão única)
@@ -111,4 +113,7 @@ GitHub Pages. O app é estático, com `base: './'` e rotas com `#`, então funci
   - `storage`: caderno vazio, salvar e carregar, migração v1 e v2 → v3 com o mesmo preço, saneamento, backup
   - `reducer`: excluir matéria-prima tira dos produtos, duplicar, atualizar
   - `summary`, `router`
-- A UI foi verificada no Chrome com o build de produção (desktop e 390 px): migração da v0.3, campo vazio, cadastro pela ficha, exclusão com "Desfazer", atalho do que falta. Teste automatizado de UI (Playwright) é o próximo passo de qualidade.
+- `npm run test:e2e`: 19 testes de interface com Playwright ([ADR-0004](adr/0004-playwright-testes-de-interface.md)), contra o build de produção.
+  - **computador** (1280 × 800): caso de ouro digitado do zero pela interface (R$ 38,82 · 21), migração da v0.3, campo vazio e atalhos (RN-15), zero válido, RN-13, RN-14 com desfazer, preço da matéria-prima recalcula (RF-06), duplicar e excluir, cadastro pela ficha (RF-08), backup (baixar, apagar, restaurar, recusar arquivo estranho), copiar ficha, console sem erro e CSP, offline depois da 1ª visita
+  - **celular** (390 × 844, toque): nenhuma página rola para o lado, menu em gaveta, listas em cartões, preço antes do formulário, toque ≥ 44 px e campos com 16 px
+  - Localmente usam o Chrome instalado; no CI, o Chromium do Playwright. O deploy só acontece se passarem.

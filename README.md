@@ -23,6 +23,7 @@ A v0.3 continua publicada em https://wandersonmaikon.github.io/ponto-equilibrio/
 ```bash
 npm install
 npm test          # 54 testes (Node 20+)
+npm run test:e2e  # 19 testes de interface (Playwright, usa o Chrome instalado)
 npm run dev       # Vite em http://localhost:3000
 npm run build     # gera dist/ (app, service worker, manifest)
 npm run preview   # serve o dist/ em http://localhost:4173
@@ -38,6 +39,7 @@ src/state/     salvar no aparelho, migração, backup, reducer do caderno
 src/app/       interface React (páginas, componentes, rotas, estilos)
 public/icons/  ícones do app
 tests/         node:test
+e2e/           testes de interface (Playwright)
 prototipo/     protótipo original (referência, não editar)
 docs/          visão, regras, arquitetura, design, roadmap, backlog, ADRs
 ```

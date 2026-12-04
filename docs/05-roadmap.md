@@ -36,7 +36,7 @@
 - [x] Duplicar produto ("Sabonete de lavanda" → "Sabonete de alecrim")
 - [x] Exportar e importar backup (arquivo JSON)
 - [ ] Publicar a v0.4: GitHub Actions gera o `dist/` e o Pages passa a servir o build
-- [ ] Testes de interface (Playwright) para os fluxos principais
+- [x] Testes de interface (Playwright) para os fluxos principais, rodando no CI antes de publicar (ADR-0004)
 
 ## Fase 3: Visão do negócio
 

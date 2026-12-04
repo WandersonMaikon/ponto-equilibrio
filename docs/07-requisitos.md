@@ -150,7 +150,7 @@ Incluídas em [02-regras-de-negocio.md](02-regras-de-negocio.md) na v0.4.
 - [x] Tratamento de dado faltando (RF-16, RN-15)
 - [x] Backup: exportar, importar e validar o arquivo
 - [x] Testes: motor, caderno, migração, backup, reducer
-- [ ] Testes de interface (Playwright)
+- [x] Testes de interface (Playwright, ADR-0004)
 
 ### Publicação
 - [x] Hospedagem estática gratuita: GitHub Pages (a v0.4 precisa de um GitHub Actions para publicar o build)
