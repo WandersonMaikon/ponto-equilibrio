@@ -1,9 +1,9 @@
 // Persistência local (BL-02, ADR-0002). A "storage" é injetada para poder
 // testar no Node com um objeto simples { getItem, setItem, removeItem }.
-import { DEFAULT_INPUT } from '../core/pricing.js';
+import { DEFAULT_INPUT, HEATING_TYPES, SALE_UNITS } from '../core/pricing.js';
 
 export const STORAGE_KEY = 'pe:v1:recipe';
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 export function defaultState() {
   return { schemaVersion: SCHEMA_VERSION, ...structuredClone(DEFAULT_INPUT) };
@@ -26,7 +26,7 @@ function mergeKnown(defaults, saved) {
   return out;
 }
 
-function sanitizeIngredients(list) {
+function sanitizeMaterials(list) {
   const clean = list
     .filter(isPlainObject)
     .map((item, index) => ({
@@ -47,17 +47,40 @@ function sanitizeIngredients(list) {
   return clean;
 }
 
+/**
+ * v1 (bolo) → v2 (qualquer produto). Na v1 os ingredientes, a batedeira e a
+ * mão de obra eram por bolo, e só o forno era dividido pelos "bolos na
+ * fornada". A v2 lança tudo por produção e divide pelo rendimento. Migra com
+ * rendimento 1 e divide o tempo de forno pela fornada antiga: o preço salvo
+ * continua exatamente o mesmo.
+ */
+function migrateV1toV2(v1) {
+  const { recipeName, ingredients, oven, ...rest } = v1;
+  const out = { ...rest, schemaVersion: 2, yield: { qty: 1, unit: 'un' } };
+  if (recipeName !== undefined) out.productName = recipeName;
+  if (ingredients !== undefined) out.materials = ingredients;
+  if (isPlainObject(oven)) {
+    const { cakesPerBatch, ...heating } = oven;
+    const perBatch = Math.max(1, Math.floor(Number(cakesPerBatch) || 1));
+    if (typeof heating.minutes === 'number') heating.minutes = heating.minutes / perBatch;
+    out.heating = heating;
+  }
+  return out;
+}
+
 /** Converte qualquer JSON salvo para o formato atual. */
 export function migrate(raw) {
   if (!isPlainObject(raw)) return defaultState();
-  // Futuras versões: if (raw.schemaVersion === 1) raw = migrateV1toV2(raw) …
+  if (raw.schemaVersion === 1) raw = migrateV1toV2(raw);
   if (raw.schemaVersion !== SCHEMA_VERSION) return defaultState();
 
   const state = mergeKnown(defaultState(), raw);
   state.schemaVersion = SCHEMA_VERSION;
-  state.ingredients = sanitizeIngredients(state.ingredients);
-  if (state.ingredients.length === 0) state.ingredients = defaultState().ingredients;
-  if (!['gas', 'electric'].includes(state.oven.type)) state.oven.type = 'gas';
+  state.materials = sanitizeMaterials(state.materials);
+  if (state.materials.length === 0) state.materials = defaultState().materials;
+  if (!HEATING_TYPES.includes(state.heating.type)) state.heating.type = 'gas';
+  if (!(state.yield.unit in SALE_UNITS)) state.yield.unit = 'un';
+  if (!(state.yield.qty > 0)) state.yield.qty = 1;
   return state;
 }
 

@@ -3,7 +3,7 @@
 // segundo plano; a versão nova aparece no próximo carregamento.
 // Ao adicionar um arquivo ao app, inclua-o em ASSETS (tests/sw.test.js confere).
 
-const VERSION = 'pe-v1';
+const VERSION = 'pe-v2';
 
 const ASSETS = [
   './',

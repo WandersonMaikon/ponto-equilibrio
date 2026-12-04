@@ -1,10 +1,11 @@
 // Painel de resultados: card de preço, subtotais, rosca, projeção e barra mobile.
 // Só formata o que o motor calculou — nenhuma conta de negócio aqui.
-import { formatBRL, formatPct, formatNumber, pluralize } from '../core/format.js';
+import { formatBRL, formatPct, formatNumber, formatUnits, unitName } from '../core/format.js';
+import { SALE_UNITS } from '../core/pricing.js';
 import { $, setText } from './dom.js';
 
 const COLORS = {
-  ingredients: '#f59e0b',
+  materials: '#f59e0b',
   utilities: '#f97316',
   packaging: '#06b6d4',
   labor: '#6366f1',
@@ -16,35 +17,44 @@ const COLORS = {
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
 export function renderResults(r, state) {
-  // Subtotais por seção
-  setText('subtotal-ingredients-badge', formatBRL(r.subtotalIngredients));
+  const unit = unitName(r.saleUnit);
+  const yieldText = formatUnits(r.yieldQty, r.saleUnit);
+  const tariff = formatBRL(Number(state.energy.tariffKwh) || 0);
+  document.querySelectorAll('[data-sale-unit]').forEach((el) => (el.textContent = unit));
+  document.querySelectorAll('[data-sale-unit-plural]').forEach((el) => {
+    el.textContent = (SALE_UNITS[r.saleUnit] ?? SALE_UNITS.un).plural;
+  });
+
+  // Subtotais por seção (por unidade de venda)
+  setText('subtotal-ingredients-badge', formatBRL(r.subtotalMaterials));
   setText('subtotal-utilities-badge', formatBRL(r.subtotalUtilities));
   setText('subtotal-operational-badge', formatBRL(r.subtotalOperational));
 
-  // Forno
-  setText('oven-cost-display', formatBRL(r.oven.cost));
-  const batch = pluralize(r.oven.cakesPerBatch, 'bolo');
-  const minutes = formatNumber(Number(state.oven.minutes) || 0, 0);
-  setText(
-    'oven-formula-hint',
-    r.oven.type === 'electric'
-      ? `${formatNumber(r.oven.kwhPerBatch, 3)} kWh × ${formatBRL(Number(state.energy.tariffKwh) || 0)}/kWh ÷ ${batch}. A potência nominal é o pior caso: com termostato, o consumo real costuma ser menor.`
-      : `${formatBRL(r.oven.pricePerKg)}/kg × ${formatNumber(Number(state.oven.gasConsumptionKgH) || 0, 2)} kg/h = ${formatBRL(r.oven.costPerHour)}/h · ${minutes} min ÷ ${batch}`,
-  );
+  // Forno ou fogão
+  const h = r.heating;
+  setText('heating-cost-display', h.type === 'none' ? '—' : `${formatBRL(h.cost)} / ${unit}`);
+  const minutes = formatNumber(Number(state.heating.minutes) || 0, 0);
+  let heatingHint = 'Este produto não usa forno nem fogão.';
+  if (h.type === 'electric') {
+    heatingHint = `${formatNumber(h.kwhPerBatch, 3)} kWh × ${tariff}/kWh = ${formatBRL(h.batchCost)} por produção ÷ ${yieldText}. A potência nominal é o pior caso: com termostato, o consumo real costuma ser menor.`;
+  } else if (h.type === 'gas') {
+    heatingHint = `${formatBRL(h.pricePerKg)}/kg × ${formatNumber(Number(state.heating.gasConsumptionKgH) || 0, 2)} kg/h = ${formatBRL(h.costPerHour)}/h · ${minutes} min = ${formatBRL(h.batchCost)} por produção ÷ ${yieldText}`;
+  }
+  setText('heating-formula-hint', heatingHint);
 
-  // Eletrodomésticos
-  setText('energy-cost-display', formatBRL(r.appliances.cost));
+  // Aparelhos elétricos
+  setText('energy-cost-display', `${formatBRL(r.appliances.cost)} / ${unit}`);
   setText(
     'energy-formula-hint',
-    `Consumo: ${formatNumber(r.appliances.kwh, 3)} kWh × ${formatBRL(Number(state.energy.tariffKwh) || 0)}/kWh${
-      r.oven.type === 'electric' ? ' · a mesma tarifa vale para o forno elétrico' : ''
+    `Consumo: ${formatNumber(r.appliances.kwh, 3)} kWh × ${tariff}/kWh = ${formatBRL(r.appliances.batchCost)} por produção ÷ ${yieldText}${
+      h.type === 'electric' ? ' · a mesma tarifa vale para o forno/fogão elétrico' : ''
     }`,
   );
 
   // Operacional
   setText('hourly-rate-display', `${formatBRL(r.labor.hourlyRate)}/h`);
-  setText('labor-cost-display', `${formatBRL(r.labor.cost)} / bolo`);
-  setText('fixed-cost-display', `${formatBRL(r.fixed.cost)} / bolo`);
+  setText('labor-cost-display', `${formatBRL(r.labor.cost)} / ${unit}`);
+  setText('fixed-cost-display', `${formatBRL(r.fixed.cost)} / ${unit}`);
 
   // Aviso de margem + taxa
   $('margin-warning').hidden = !r.divisorClamped;
@@ -63,22 +73,22 @@ export function renderResults(r, state) {
   setText('net-profit-label', r.isLoss ? 'Prejuízo' : 'Lucro Líquido');
   setText('net-profit-display', formatBRL(r.netProfit));
 
-  setText('breakeven-display', r.breakEvenUnits === null ? 'N/A' : pluralize(r.breakEvenUnits, 'bolo'));
+  setText('breakeven-display', r.breakEvenUnits === null ? 'N/A' : formatUnits(r.breakEvenUnits, r.saleUnit));
   const hint = $('breakeven-hint');
   const fixedCosts = Number(state.fixed.monthlyFixedCosts) || 0;
   if (r.breakEvenUnits === null) {
-    hint.textContent = `Atenção: o preço atual não cobre os custos variáveis por bolo (${formatBRL(r.variableCostUnit)}). Aumente a margem.`;
+    hint.textContent = `Atenção: o preço atual não cobre os custos variáveis por ${unit} (${formatBRL(r.variableCostUnit)}). Aumente a margem.`;
   } else if (fixedCosts === 0) {
-    hint.textContent = `Sem custos fixos informados: cada bolo vendido já gera ${formatBRL(r.contributionMargin)} de contribuição.`;
+    hint.textContent = `Sem custos fixos informados: cada ${unit} que você vende já gera ${formatBRL(r.contributionMargin)} de contribuição.`;
   } else {
     hint.innerHTML = '';
     hint.append(
       'Vendendo ',
       Object.assign(document.createElement('strong'), {
         className: 'text-stone-200',
-        textContent: `${pluralize(r.breakEvenUnits, 'bolo')}/mês`,
+        textContent: `${formatUnits(r.breakEvenUnits, r.saleUnit)}/mês`,
       }),
-      `, você cobre os ${formatBRL(fixedCosts)} de custos fixos. Acima disso, cada bolo gera ${formatBRL(r.contributionMargin)} de contribuição.`,
+      `, você cobre os ${formatBRL(fixedCosts)} de custos fixos. Acima disso, cada ${unit} gera ${formatBRL(r.contributionMargin)} de contribuição.`,
     );
   }
 
@@ -93,7 +103,7 @@ export function renderResults(r, state) {
   renderDonut(r);
 
   // Projeção
-  setText('proj-volume', String(r.fixed.monthlyVolume));
+  setText('proj-volume', formatUnits(r.fixed.monthlyVolume, r.saleUnit));
   setText('proj-revenue', formatBRL(r.projectedRevenue));
   setText('proj-total-gain', formatBRL(r.projectedTotalGain));
 
@@ -169,7 +179,8 @@ function renderDonut(r) {
 }
 
 export function announcement(r) {
+  const unit = unitName(r.saleUnit);
   return r.isLoss
-    ? `Preço sugerido ${formatBRL(r.finalPrice)}. Prejuízo de ${formatBRL(-r.netProfit)} por bolo.`
-    : `Preço sugerido ${formatBRL(r.finalPrice)}. Lucro de ${formatBRL(r.netProfit)} por bolo.`;
+    ? `Preço sugerido ${formatBRL(r.finalPrice)} por ${unit}. Prejuízo de ${formatBRL(-r.netProfit)} por ${unit}.`
+    : `Preço sugerido ${formatBRL(r.finalPrice)} por ${unit}. Lucro de ${formatBRL(r.netProfit)} por ${unit}.`;
 }

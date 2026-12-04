@@ -10,17 +10,28 @@ test('resumo do cenário padrão', () => {
   const text = nbsp(buildSummary('Bolo de laranja', r));
   assert.match(text, /FICHA DE PRECIFICAÇÃO — BOLO DE LARANJA/);
   assert.match(text, /Gás de cozinha: R\$ 1,13/);
-  assert.match(text, /PREÇO DE VENDA SUGERIDO: R\$ 38,82/);
-  assert.match(text, /Ponto de equilíbrio: 21 bolos\/mês/);
+  assert.match(text, /Uma produção rende 1 unidade\. Valores por unidade:/);
+  assert.match(text, /PREÇO DE VENDA SUGERIDO: R\$ 38,82 por unidade/);
+  assert.match(text, /Ponto de equilíbrio: 21 unidades\/mês/);
 });
 
 test('resumo com forno elétrico e ponto de equilíbrio inexistente', () => {
   const input = structuredClone(DEFAULT_INPUT);
-  input.oven.type = 'electric';
+  input.heating.type = 'electric';
   input.marginPct = 0;
   input.fixed.monthlyFixedCosts = 0;
   const text = nbsp(buildSummary('', calculatePricing(input)));
-  assert.match(text, /BOLO CASEIRO/);
-  assert.match(text, /Forno elétrico:/);
+  assert.match(text, /MEU PRODUTO/);
+  assert.match(text, /Forno\/fogão elétrico:/);
   assert.match(text, /não atingível/);
+});
+
+test('resumo sem forno, com rendimento e unidade de venda', () => {
+  const input = structuredClone(DEFAULT_INPUT);
+  input.heating.type = 'none';
+  input.yield = { qty: 2.5, unit: 'kg' };
+  const text = nbsp(buildSummary('Geleia', calculatePricing(input)));
+  assert.match(text, /Uma produção rende 2,5 kg\. Valores por kg:/);
+  assert.doesNotMatch(text, /Gás de cozinha|elétrico/);
+  assert.match(text, /CUSTO TOTAL POR KG:/);
 });

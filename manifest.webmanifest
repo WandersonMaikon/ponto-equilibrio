@@ -1,7 +1,7 @@
 {
-  "name": "Ponto Equilíbrio · Preço de Bolo Caseiro",
+  "name": "Ponto Equilíbrio · Precificação Artesanal",
   "short_name": "Ponto Equilíbrio",
-  "description": "Calcule o preço certo do seu bolo caseiro: custos, seu tempo e lucro real. Funciona offline.",
+  "description": "Calcule o preço certo de qualquer produto que você faz: custos, seu tempo e lucro real. Funciona offline.",
   "lang": "pt-BR",
   "dir": "ltr",
   "start_url": "./",

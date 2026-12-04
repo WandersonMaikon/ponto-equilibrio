@@ -188,11 +188,12 @@ input[type='number']::-webkit-outer-spin-button { opacity: 0.6; }
   body .field-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; }
   body .field-grid.odd > div:last-child,
   body .field-grid > .span-full-mobile { grid-column: 1 / -1; }
-  body .field-grid input { min-height: 44px; }
+  body .field-grid input,
+  body .field-grid select { min-height: 44px; }
   body #packaging-cost,
   body #profit-margin-input,
   body #sales-fee-input,
-  body #recipe-name { min-height: 44px; }
+  body #product-name { min-height: 44px; }
   body .oven-type-btn { min-height: 44px; }
 
   body .fee-presets { display: grid; grid-template-columns: 1fr 1fr; }

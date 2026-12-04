@@ -3,71 +3,96 @@
 Fonte da verdade: [`src/core/pricing.js`](../src/core/pricing.js). Testes: [`tests/pricing.test.js`](../tests/pricing.test.js).
 **Se uma regra mudar, mude o código, o teste e este documento juntos.**
 
-## RN-01 · Ingredientes
+As regras valem para **qualquer produto feito a partir de matéria-prima** (ver [01-visao-produto.md](01-visao-produto.md)). Nada aqui é específico de bolo: o bolo de laranja é só o exemplo do caso de ouro.
+
+## RN-00 · Produção, rendimento e unidade de venda
+
+Tudo gira em torno de **uma produção**: uma fornada, uma panela, uma forma de sabonete.
 
 ```
-custo_ingrediente = (preço_pacote ÷ qtd_pacote) × qtd_usada
-subtotal_ingredientes = Σ custo_ingrediente
+rendimento = quantas unidades de venda uma produção rende     (número > 0; aceita fração, ex.: 2,5 kg)
+```
+
+- **Unidade de venda:** `unidade`, `fatia`, `pote`, `dúzia`, `cento` ou `kg` (`SALE_UNITS` em pricing.js). É só o nome: a conta é a mesma para todas.
+- **Lançado por produção e dividido pelo rendimento:** matéria-prima (RN-01), forno ou fogão (RN-02), aparelhos elétricos (RN-03) e tempo de trabalho (RN-05).
+- **Lançado direto por unidade de venda:** embalagem (RN-04).
+- **Por mês, em unidades de venda:** volume estimado (RN-06), ponto de equilíbrio (RN-10) e projeção (RN-11).
+- O preço sugerido, o lucro e o custo total são **por unidade de venda**. Quem vende coxinha por cento e produz 200 informa rendimento 2 e unidade `cento`.
+- Rendimento inválido, zero ou negativo vira 1.
+
+> Até a v0.2 o modelo era de bolo: ingredientes, batedeira e mão de obra eram lançados **por bolo**, e só o forno era dividido pelos "bolos na fornada". O formato salvo v1 é migrado para a v2 com rendimento 1 e o tempo de forno dividido pela fornada antiga, o que mantém o preço igual (`migrateV1toV2` em storage.js, com teste).
+
+## RN-01 · Matéria-prima
+
+```
+custo_matéria_prima      = (preço_pacote ÷ qtd_pacote) × qtd_usada_na_produção
+matéria_prima_produção   = Σ custo_matéria_prima
+matéria_prima_unitária   = matéria_prima_produção ÷ rendimento
 ```
 
 - `qtd_pacote` e `qtd_usada` estão **na mesma unidade** (g, ml ou un). Ainda não há conversão (ver BL-07).
-- Se `qtd_pacote = 0`, o custo do ingrediente é 0 (não dá erro).
-- A receita precisa ter **pelo menos 1 ingrediente**.
+- Se `qtd_pacote = 0`, o custo da matéria-prima é 0 (não dá erro).
+- O produto precisa ter **pelo menos 1 matéria-prima**.
 
-## RN-02 · Forno (gás ou elétrico)
+## RN-02 · Forno ou fogão (gás, elétrico ou não usa)
 
-O forno é **a gás ou elétrico**, e nos dois casos o custo é dividido pelos bolos da fornada (`bolos_na_fornada`, inteiro ≥ 1).
+Opcional: produtos que não vão ao fogo (crochê, sabonete de processo a frio) escolhem **"Não uso"**, e o custo é 0. Os minutos são o tempo ligado **na produção inteira**.
 
 **A gás (padrão):**
 ```
-preço_kg     = preço_botijão ÷ 13          (botijão P13)
-custo_hora   = preço_kg × consumo_kg_h
-custo_forno  = custo_hora × (minutos_forno ÷ 60) ÷ bolos_na_fornada
+preço_kg        = preço_botijão ÷ 13          (botijão P13)
+custo_hora      = preço_kg × consumo_kg_h
+custo_produção  = custo_hora × (minutos ÷ 60)
+custo_unitário  = custo_produção ÷ rendimento
 ```
-Consumo de referência de um forno doméstico: 0,15 kg/h.
+Consumo de referência de um forno doméstico: 0,15 kg/h. Uma boca de fogão gasta valores parecidos; quem quiser pode ajustar.
 
 **Elétrico:**
 ```
-kWh_fornada  = watts_forno × (minutos_forno ÷ 60) ÷ 1000
-custo_forno  = kWh_fornada × tarifa_kWh ÷ bolos_na_fornada
+kWh_produção    = watts × (minutos ÷ 60) ÷ 1000
+custo_produção  = kWh_produção × tarifa_kWh
+custo_unitário  = custo_produção ÷ rendimento
 ```
 A potência nominal é o pior caso. Com o termostato ligando e desligando, o consumo real costuma ser menor, e a interface avisa isso.
 
 > Até a v0.1 (protótipo) o forno elétrico era lançado como "energia", sem dividir pela fornada (BL-05, corrigido na v0.2).
 
-## RN-03 · Eletrodomésticos (batedeira, liquidificador)
+## RN-03 · Aparelhos elétricos (batedeira, liquidificador, máquina de costura…)
 
 ```
-kWh            = watts × (minutos ÷ 60) ÷ 1000
-custo_aparelhos = kWh × tarifa_kWh            (por bolo, não divide pela fornada)
+kWh             = watts × (minutos_na_produção ÷ 60) ÷ 1000
+custo_unitário  = kWh × tarifa_kWh ÷ rendimento
 ```
 
-A mesma `tarifa_kWh` vale para o forno elétrico.
+A mesma `tarifa_kWh` vale para o forno ou fogão elétrico.
 
 ## RN-04 · Embalagem
 
-Valor direto, em R$ por bolo (forma, tampa e etiqueta).
+Valor direto, em R$ **por unidade de venda** (caixa, pote, saquinho, etiqueta). Não divide pelo rendimento.
 
 ## RN-05 · Mão de obra
 
 ```
-valor_hora     = ganho_mensal_desejado ÷ horas_trabalhadas_mês      (horas ≥ 1)
-custo_mão_obra = valor_hora × (minutos_ativos_por_bolo ÷ 60)
+valor_hora      = ganho_mensal_desejado ÷ horas_trabalhadas_mês      (horas ≥ 1)
+custo_produção  = valor_hora × (minutos_ativos_na_produção ÷ 60)
+custo_unitário  = custo_produção ÷ rendimento
 ```
 
-- "Tempo ativo" é o tempo de mão na massa. O tempo de forno não entra.
+- "Tempo ativo" é o tempo de mão na massa. O tempo em que o produto fica no forno, secando ou descansando não entra.
 
 ## RN-06 · Custos fixos
 
 ```
-custo_fixo_unitário = despesas_fixas_mensais ÷ volume_estimado_mês   (volume inteiro ≥ 1)
+custo_fixo_unitário = despesas_fixas_mensais ÷ volume_estimado_mês   (em unidades de venda; inteiro ≥ 1)
 ```
 
 ## RN-07 · Custo total unitário
 
 ```
-custo_total = ingredientes + gás + energia + embalagem + mão_de_obra + custo_fixo_unitário
+custo_total = matéria_prima + forno_ou_fogão + aparelhos + embalagem + mão_de_obra + custo_fixo_unitário
 ```
+
+Tudo por unidade de venda.
 
 ## RN-08 · Preço sugerido (precificação por dentro)
 
@@ -95,13 +120,14 @@ Se houver arredondamento, `lucro_real%` fica **acima** da margem pedida.
 ## RN-10 · Ponto de equilíbrio
 
 ```
-custo_variável_unit = ingredientes + gás + energia + embalagem + mão_de_obra + valor_taxa
+custo_variável_unit = matéria_prima + forno_ou_fogão + aparelhos + embalagem + mão_de_obra + valor_taxa
 margem_contribuição = preço_final − custo_variável_unit
 ponto_equilíbrio    = teto(despesas_fixas_mensais ÷ margem_contribuição)
 ```
 
 - Se `margem_contribuição ≤ 0`, o ponto de equilíbrio **não existe** (a UI mostra "N/A" e um aviso).
-- A mão de obra conta como **custo variável**, porque é o pagamento por bolo produzido.
+- A mão de obra conta como **custo variável**, porque é o pagamento por unidade produzida.
+- O resultado é em unidades de venda por mês (ex.: "21 unidades", "8 centos", "15 kg").
 
 ## RN-11 · Projeção mensal
 
@@ -114,30 +140,32 @@ ganho_total       = (lucro_líquido + mão_de_obra) × volume_estimado
 
 ## RN-12 · Composição do preço
 
-Sete fatias, cuja soma é igual ao preço final: Ingredientes, Forno e Energia, Embalagem, Mão de Obra, Custos Fixos, Taxas de Venda, Lucro Líquido (mínimo 0 no gráfico).
+Sete fatias, cuja soma é igual ao preço final: Matéria-Prima, Gás e Energia, Embalagem, Mão de Obra, Custos Fixos, Taxas de Venda, Lucro Líquido (mínimo 0 no gráfico).
 
 Se o lucro for negativo (`isLoss`), a legenda, o card e a barra mobile mostram **"Prejuízo"** em rosa, com o valor negativo. Com os limites atuais (margem ≤ 80%, divisor ≥ 0,05) isso não deve acontecer; a proteção existe para quando as regras mudarem.
 
 ## Cenário padrão (caso de ouro dos testes)
 
-Bolo de Laranja Caseiro, médio, aro 22 cm.
+Bolo de Laranja Caseiro, médio, aro 22 cm. **Uma produção rende 1 unidade**, então os valores por produção e por unidade são iguais. Os números são os mesmos desde a v0.1.
 
 | Item | Valor |
 |---|---|
-| Ingredientes | R$ 9,50 |
-| Gás (R$ 117 · 0,15 kg/h · 50 min · 1 bolo) | R$ 1,13 |
+| Matéria-prima | R$ 9,50 |
+| Gás (R$ 117 · 0,15 kg/h · 50 min ÷ 1) | R$ 1,13 |
 | Energia (600 W · 6 min · R$ 0,95) | R$ 0,06 |
 | Embalagem | R$ 2,50 |
 | Mão de obra (R$ 2.640 ÷ 120 h = R$ 22/h · 30 min) | R$ 11,00 |
-| Custos fixos (R$ 300 ÷ 100 bolos) | R$ 3,00 |
+| Custos fixos (R$ 300 ÷ 100 unidades) | R$ 3,00 |
 | **Custo total** | **R$ 27,18** |
 | Margem 30%, taxa 0% → **preço** | **R$ 38,82** |
 | Lucro líquido | R$ 11,65 (30,0%) |
 | Markup | 1,43× |
 | Margem de contribuição | R$ 14,65 |
-| **Ponto de equilíbrio** | **21 bolos/mês** |
-| Faturamento (100 bolos) | R$ 3.882,43 |
+| **Ponto de equilíbrio** | **21 unidades/mês** |
+| Faturamento (100 unidades) | R$ 3.882,43 |
 | Ganho total (salário + lucro) | R$ 2.264,73 |
+
+Os testes também conferem um caso com rendimento maior que 1 (brigadeiro, 50 unidades por panela) e que dobrar a produção e o rendimento juntos não muda o preço.
 
 > O HTML do protótipo traz "12 bolos" e "R$ 3.805,00" escritos como texto inicial. Esses valores estão **desatualizados** (BL-09, corrigido: o app novo começa com "—" e o JS preenche).
 
@@ -145,21 +173,22 @@ Bolo de Laranja Caseiro, médio, aro 22 cm.
 
 | Campo | Padrão | Mín. | Máx. |
 |---|---|---|---|
-| Tipo de forno | gás | | |
+| Rendimento | 1 | > 0 | — |
+| Unidade de venda | unidade | | |
+| Forno ou fogão | gás | | (gás, elétrico, não uso) |
 | Botijão P13 | R$ 117,00 | 0 | — |
 | Consumo do forno a gás | 0,15 kg/h | 0 | — |
-| Potência do forno elétrico | 2.000 W | 0 | — |
-| Tempo de forno | 50 min | 0 | — |
-| Bolos na fornada | 1 | 1 | — |
-| Potência dos eletrodomésticos | 600 W | 0 | — |
-| Tempo de uso dos eletrodomésticos | 6 min | 0 | — |
+| Potência do forno/fogão elétrico | 2.000 W | 0 | — |
+| Tempo ligado na produção | 50 min | 0 | — |
+| Potência dos aparelhos | 600 W | 0 | — |
+| Tempo de uso dos aparelhos na produção | 6 min | 0 | — |
 | Tarifa | R$ 0,95/kWh | 0 | — |
 | Embalagem | R$ 2,50 | 0 | — |
 | Ganho mensal | R$ 2.640 | 0 | — |
 | Horas/mês | 120 | 1 | — |
-| Tempo ativo/bolo | 30 min | 0 | — |
+| Tempo ativo na produção | 30 min | 0 | — |
 | Custos fixos/mês | R$ 300 | 0 | — |
-| Volume/mês | 100 | 1 | — |
+| Volume/mês (unidades de venda) | 100 | 1 | — |
 | Margem | 30% | 0 | 80 (campo e slider; `LIMITS` em pricing.js) |
 | Taxa de venda | 0% | 0 | 50 (campo e slider) |
 | Atalhos de taxa | Pix 0% · Maquininha 4% · iFood 15% · App + entrega 27% | | |

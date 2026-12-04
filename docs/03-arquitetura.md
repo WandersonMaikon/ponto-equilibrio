@@ -58,10 +58,11 @@ Chave no `localStorage`: `pe:v1:recipe`.
 
 ```jsonc
 {
-  "schemaVersion": 1,
-  "recipeName": "Bolo de Laranja…",
-  "ingredients": [{ "id": 1, "name": "…", "packPrice": 6, "packQty": 1000, "usedQty": 450, "unit": "g" }],
-  "oven": { "type": "gas", "minutes": 50, "cakesPerBatch": 1, "gasCylinderPrice": 117, "gasConsumptionKgH": 0.15, "electricWatts": 2000 },
+  "schemaVersion": 2,
+  "productName": "Bolo de Laranja…",
+  "yield": { "qty": 1, "unit": "un" },          // rendimento de uma produção, em unidades de venda (RN-00)
+  "materials": [{ "id": 1, "name": "…", "packPrice": 6, "packQty": 1000, "usedQty": 450, "unit": "g" }],
+  "heating": { "type": "gas", "minutes": 50, "gasCylinderPrice": 117, "gasConsumptionKgH": 0.15, "electricWatts": 2000 },  // type: gas | electric | none
   "energy": { "tariffKwh": 0.95, "applianceWatts": 600, "applianceMinutes": 6 },
   "packaging": 2.5,
   "labor": { "monthlySalary": 2640, "monthlyHours": 120, "activeMinutes": 30 },
@@ -69,6 +70,8 @@ Chave no `localStorage`: `pe:v1:recipe`.
   "marginPct": 30, "salesFeePct": 0, "roundUp": false
 }
 ```
+
+A v1 (modelo de bolo: `recipeName`, `ingredients`, `oven.cakesPerBatch`) é migrada para a v2 por `migrateV1toV2` em `src/state/storage.js`, sem mudar o preço salvo.
 
 ### Fase 2 (caderno de receitas): separar **negócio** de **receita**
 
@@ -95,9 +98,9 @@ Hoje cada receita repete dados que são do negócio inteiro. Na fase 2 a separa�
 
 ## Testes
 
-- `npm test`: 30 testes com node:test, sem dependências.
+- `npm test`: 37 testes com node:test, sem dependências.
   - `pricing`: fórmulas e caso de referência
-  - `storage`: salvar e carregar, JSON corrompido, migração, saneamento
+  - `storage`: salvar e carregar, JSON corrompido, migração (inclusive v1 → v2 sem mudar o preço), saneamento
   - `summary`: texto compartilhado
   - `sw`: todo módulo, fonte e ícone está no cache offline
 - A UI foi verificada no Chrome (desktop e 390 px). Teste automatizado de UI (Playwright) fica para quando a UI crescer.

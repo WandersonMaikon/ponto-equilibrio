@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Ponto Equilíbrio · Precificação de Bolo Caseiro</title>
-  <meta name="description" content="Calcule o preço certo do seu bolo caseiro: ingredientes, gás, energia, embalagem, seu tempo, custos fixos, taxas e lucro real. Funciona offline." />
+  <title>Ponto Equilíbrio · Precificação de Produção Artesanal</title>
+  <meta name="description" content="Calcule o preço certo de qualquer produto que você faz: matéria-prima, gás, energia, embalagem, seu tempo, custos fixos, taxas e lucro real. Funciona offline." />
   <meta name="theme-color" content="#d97706" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="assets/icons/icon.svg" type="image/svg+xml" />
@@ -41,7 +41,7 @@
         </div>
         <div>
           <h1 class="font-display text-lg sm:text-xl font-extrabold text-stone-900 tracking-tight leading-tight">Ponto Equilíbrio</h1>
-          <p class="text-xs sm:text-sm text-stone-500">Preço certo do bolo caseiro: custos, seu tempo e lucro real</p>
+          <p class="text-xs sm:text-sm text-stone-500">Preço certo do que você produz: custos, seu tempo e lucro real</p>
         </div>
       </div>
 
@@ -68,38 +68,57 @@
       <!-- COLUNA ESQUERDA: parâmetros -->
       <div class="lg:col-span-7 space-y-6">
 
-        <!-- Nome da receita -->
+        <!-- Produto e rendimento -->
         <div class="bg-white rounded-2xl border border-stone-200/80 shadow-sm p-5">
           <div class="flex items-center justify-between gap-2 mb-1.5">
-            <label for="recipe-name" class="block text-xs font-semibold uppercase tracking-wider text-stone-400">Identificação da Receita</label>
+            <label for="product-name" class="block text-xs font-semibold uppercase tracking-wider text-stone-400">Nome do Produto</label>
             <span id="save-status" class="text-[11px] text-stone-400 inline-flex items-center gap-1">
               <svg class="w-3.5 h-3.5 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
               <span>Salvo neste aparelho</span>
             </span>
           </div>
-          <input id="recipe-name" data-bind="recipeName" type="text" autocomplete="off" maxlength="120"
+          <input id="product-name" data-bind="productName" type="text" autocomplete="off" maxlength="120"
             class="w-full text-base sm:text-lg font-display font-bold text-stone-900 bg-stone-50 border border-stone-200 rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 transition" />
+
+          <div class="field-grid grid grid-cols-2 gap-3 mt-4">
+            <div>
+              <label for="yield-qty" class="block text-xs font-medium text-stone-600 mb-1">Uma produção rende</label>
+              <input id="yield-qty" data-bind="yield.qty" type="number" inputmode="decimal" step="1" min="0.01" class="field" />
+            </div>
+            <div>
+              <label for="yield-unit" class="block text-xs font-medium text-stone-600 mb-1">Vendido por</label>
+              <select id="yield-unit" data-bind="yield.unit" class="field">
+                <option value="un">unidade</option>
+                <option value="fatia">fatia</option>
+                <option value="pote">pote</option>
+                <option value="duzia">dúzia</option>
+                <option value="cento">cento</option>
+                <option value="kg">kg</option>
+              </select>
+            </div>
+          </div>
+          <p class="text-[11px] text-stone-500 mt-2.5">Lance matéria-prima, gás, energia e seu tempo da <strong>produção inteira</strong>. O app divide pelo rendimento e mostra o preço por <span data-sale-unit>unidade</span>.</p>
         </div>
 
-        <!-- SEÇÃO 1: INGREDIENTES -->
+        <!-- SEÇÃO 1: MATÉRIA-PRIMA -->
         <section aria-labelledby="sec-ing" class="bg-white rounded-2xl border border-stone-200/80 shadow-sm overflow-hidden">
           <div class="px-5 py-4 border-b border-stone-100 flex flex-wrap items-center justify-between gap-2 bg-gradient-to-r from-amber-50/70 to-transparent">
             <div class="flex items-center gap-2.5">
               <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-700 font-display font-bold text-sm flex items-center justify-center" aria-hidden="true">1</span>
               <div>
-                <h2 id="sec-ing" class="font-display font-bold text-stone-900 text-base">Ingredientes da Receita</h2>
-                <p class="text-xs text-stone-500">Informe o valor do pacote fechado e a quantidade usada no bolo</p>
+                <h2 id="sec-ing" class="font-display font-bold text-stone-900 text-base">Matéria-Prima</h2>
+                <p class="text-xs text-stone-500">Valor do pacote fechado e quanto você usa em uma produção</p>
               </div>
             </div>
             <div class="section-subtotal text-right">
-              <span class="text-xs text-stone-500 block">Subtotal Ingredientes</span>
+              <span class="text-xs text-stone-500 block">Por <span data-sale-unit>unidade</span></span>
               <span id="subtotal-ingredients-badge" class="font-display font-bold text-amber-700 text-base">—</span>
             </div>
           </div>
 
           <div class="p-4 sm:p-5">
             <div class="ing-head hidden sm:grid sm:grid-cols-12 gap-2 text-[11px] font-semibold uppercase tracking-wider text-stone-400 px-2 pb-2" aria-hidden="true">
-              <div class="col-span-4">Ingrediente</div>
+              <div class="col-span-4">Matéria-prima</div>
               <div class="col-span-2 text-right">Preço Pacote</div>
               <div class="col-span-2 text-right">Qtd. Pacote</div>
               <div class="col-span-2 text-right">Qtd. Usada</div>
@@ -111,74 +130,71 @@
             <button id="add-ingredient-btn" type="button"
               class="mt-4 w-full py-2.5 px-4 rounded-xl border-2 border-dashed border-amber-300 text-amber-700 hover:bg-amber-50 hover:border-amber-400 font-semibold text-sm flex items-center justify-center gap-2 transition">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-              Adicionar Novo Ingrediente
+              Adicionar Matéria-Prima
             </button>
           </div>
         </section>
 
-        <!-- SEÇÃO 2: FORNO E ENERGIA -->
+        <!-- SEÇÃO 2: GÁS E ENERGIA -->
         <section aria-labelledby="sec-util" class="bg-white rounded-2xl border border-stone-200/80 shadow-sm overflow-hidden">
           <div class="px-5 py-4 border-b border-stone-100 flex flex-wrap items-center justify-between gap-2 bg-gradient-to-r from-orange-50/60 to-transparent">
             <div class="flex items-center gap-2.5">
               <span class="w-7 h-7 rounded-lg bg-orange-100 text-orange-700 font-display font-bold text-sm flex items-center justify-center" aria-hidden="true">2</span>
               <div>
-                <h2 id="sec-util" class="font-display font-bold text-stone-900 text-base">Forno e Energia Elétrica</h2>
-                <p class="text-xs text-stone-500">Consumo proporcional do forno e dos eletrodomésticos</p>
+                <h2 id="sec-util" class="font-display font-bold text-stone-900 text-base">Gás e Energia</h2>
+                <p class="text-xs text-stone-500">Forno, fogão e aparelhos usados em uma produção</p>
               </div>
             </div>
             <div class="section-subtotal text-right">
-              <span class="text-xs text-stone-500 block">Subtotal Forno + Energia</span>
+              <span class="text-xs text-stone-500 block">Por <span data-sale-unit>unidade</span></span>
               <span id="subtotal-utilities-badge" class="font-display font-bold text-orange-700 text-base">—</span>
             </div>
           </div>
 
           <div class="p-5 space-y-6">
-            <!-- Forno -->
+            <!-- Forno ou fogão -->
             <div class="bg-stone-50/80 rounded-xl p-4 border border-stone-200/70">
               <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                 <div class="flex items-center gap-2">
                   <span class="w-2.5 h-2.5 rounded-full bg-orange-500" aria-hidden="true"></span>
-                  <h3 class="font-semibold text-sm text-stone-800">Forno</h3>
+                  <h3 class="font-semibold text-sm text-stone-800">Forno ou Fogão</h3>
                 </div>
-                <span id="oven-cost-display" class="text-sm font-bold text-orange-700 bg-orange-100/80 px-2.5 py-0.5 rounded-lg">—</span>
+                <span id="heating-cost-display" class="text-sm font-bold text-orange-700 bg-orange-100/80 px-2.5 py-0.5 rounded-lg">—</span>
               </div>
 
-              <div role="radiogroup" aria-label="Tipo de forno" class="oven-toggle grid grid-cols-2 gap-1 p-1 mb-3 rounded-xl bg-stone-200/70">
-                <button type="button" role="radio" data-oven-type="gas" class="oven-type-btn">A gás (botijão P13)</button>
-                <button type="button" role="radio" data-oven-type="electric" class="oven-type-btn">Elétrico</button>
+              <div role="radiogroup" aria-label="Forno ou fogão" class="oven-toggle grid grid-cols-3 gap-1 p-1 mb-3 rounded-xl bg-stone-200/70">
+                <button type="button" role="radio" data-heating-type="gas" class="oven-type-btn">Gás (P13)</button>
+                <button type="button" role="radio" data-heating-type="electric" class="oven-type-btn">Elétrico</button>
+                <button type="button" role="radio" data-heating-type="none" class="oven-type-btn">Não uso</button>
               </div>
 
-              <div class="field-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                <div>
-                  <label for="oven-minutes" class="block text-xs font-medium text-stone-600 mb-1">Tempo de forno (min)</label>
-                  <input id="oven-minutes" data-bind="oven.minutes" type="number" inputmode="decimal" step="1" min="0" class="field" />
+              <div class="field-grid grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div data-heating-only="gas electric">
+                  <label for="heating-minutes" class="block text-xs font-medium text-stone-600 mb-1">Tempo ligado na produção (min)</label>
+                  <input id="heating-minutes" data-bind="heating.minutes" type="number" inputmode="decimal" step="1" min="0" class="field" />
                 </div>
-                <div>
-                  <label for="cakes-per-batch" class="block text-xs font-medium text-stone-600 mb-1">Bolos na fornada</label>
-                  <input id="cakes-per-batch" data-bind="oven.cakesPerBatch" type="number" inputmode="numeric" step="1" min="1" class="field" />
-                </div>
-                <div data-oven-only="gas">
+                <div data-heating-only="gas">
                   <label for="gas-price" class="block text-xs font-medium text-stone-600 mb-1">Botijão P13 (R$)</label>
-                  <input id="gas-price" data-bind="oven.gasCylinderPrice" type="number" inputmode="decimal" step="0.5" min="0" class="field" />
+                  <input id="gas-price" data-bind="heating.gasCylinderPrice" type="number" inputmode="decimal" step="0.5" min="0" class="field" />
                 </div>
-                <div data-oven-only="gas">
+                <div data-heating-only="gas">
                   <label for="gas-consumption" class="block text-xs font-medium text-stone-600 mb-1">Consumo (kg/h)</label>
-                  <input id="gas-consumption" data-bind="oven.gasConsumptionKgH" type="number" inputmode="decimal" step="0.01" min="0" class="field" />
+                  <input id="gas-consumption" data-bind="heating.gasConsumptionKgH" type="number" inputmode="decimal" step="0.01" min="0" class="field" />
                 </div>
-                <div data-oven-only="electric" class="span-full-mobile">
-                  <label for="oven-watts" class="block text-xs font-medium text-stone-600 mb-1">Potência do forno (W)</label>
-                  <input id="oven-watts" data-bind="oven.electricWatts" type="number" inputmode="numeric" step="50" min="0" class="field" />
+                <div data-heating-only="electric">
+                  <label for="heating-watts" class="block text-xs font-medium text-stone-600 mb-1">Potência (W)</label>
+                  <input id="heating-watts" data-bind="heating.electricWatts" type="number" inputmode="numeric" step="50" min="0" class="field" />
                 </div>
               </div>
-              <p id="oven-formula-hint" class="text-[11px] text-stone-500 mt-2.5"></p>
+              <p id="heating-formula-hint" class="text-[11px] text-stone-500 mt-2.5"></p>
             </div>
 
-            <!-- Eletrodomésticos -->
+            <!-- Aparelhos elétricos -->
             <div class="bg-stone-50/80 rounded-xl p-4 border border-stone-200/70">
               <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                 <div class="flex items-center gap-2">
                   <span class="w-2.5 h-2.5 rounded-full bg-sky-500" aria-hidden="true"></span>
-                  <h3 class="font-semibold text-sm text-stone-800">Batedeira / Liquidificador</h3>
+                  <h3 class="font-semibold text-sm text-stone-800">Aparelhos Elétricos</h3>
                 </div>
                 <span id="energy-cost-display" class="text-sm font-bold text-sky-700 bg-sky-100/80 px-2.5 py-0.5 rounded-lg">—</span>
               </div>
@@ -189,7 +205,7 @@
                   <input id="energy-watts" data-bind="energy.applianceWatts" type="number" inputmode="numeric" step="10" min="0" class="field" />
                 </div>
                 <div>
-                  <label for="energy-minutes" class="block text-xs font-medium text-stone-600 mb-1">Tempo de uso (min)</label>
+                  <label for="energy-minutes" class="block text-xs font-medium text-stone-600 mb-1">Tempo de uso na produção (min)</label>
                   <input id="energy-minutes" data-bind="energy.applianceMinutes" type="number" inputmode="decimal" step="1" min="0" class="field" />
                 </div>
                 <div>
@@ -222,8 +238,8 @@
             <!-- Embalagem -->
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-stone-50/80 p-4 rounded-xl border border-stone-200/70">
               <div>
-                <label for="packaging-cost" class="font-semibold text-sm text-stone-800 block">Embalagem Unitária (Forma + Tampa + Etiqueta)</label>
-                <span class="text-xs text-stone-500">Custo direto de embalagem para entregar 1 bolo</span>
+                <label for="packaging-cost" class="font-semibold text-sm text-stone-800 block">Embalagem por <span data-sale-unit>unidade</span></label>
+                <span class="text-xs text-stone-500">Caixa, pote, saquinho, etiqueta: o que vai junto em cada venda</span>
               </div>
               <div class="w-full sm:w-40">
                 <div class="relative">
@@ -254,7 +270,7 @@
                   <input id="monthly-hours" data-bind="labor.monthlyHours" type="number" inputmode="numeric" step="1" min="1" class="field" />
                 </div>
                 <div>
-                  <label for="active-minutes" class="block text-xs font-medium text-stone-600 mb-1">Mão na massa/bolo (min)</label>
+                  <label for="active-minutes" class="block text-xs font-medium text-stone-600 mb-1">Seu tempo na produção (min)</label>
                   <input id="active-minutes" data-bind="labor.activeMinutes" type="number" inputmode="numeric" step="1" min="0" class="field" />
                 </div>
               </div>
@@ -276,7 +292,7 @@
                   <input id="monthly-fixed-costs" data-bind="fixed.monthlyFixedCosts" type="number" inputmode="decimal" step="10" min="0" class="field" />
                 </div>
                 <div>
-                  <label for="monthly-volume" class="block text-xs font-medium text-stone-600 mb-1">Bolos vendidos/mês (estimativa)</label>
+                  <label for="monthly-volume" class="block text-xs font-medium text-stone-600 mb-1">Vendas por mês, em <span data-sale-unit-plural>unidades</span></label>
                   <input id="monthly-volume" data-bind="fixed.monthlyVolume" type="number" inputmode="numeric" step="1" min="1" class="field" />
                 </div>
               </div>
@@ -405,7 +421,7 @@
 
           <div class="mt-5 pt-4 border-t border-stone-100 bg-amber-50/60 rounded-2xl p-4">
             <div class="text-xs text-stone-600 mb-1">
-              Projeção no volume estimado (<strong id="proj-volume">—</strong> bolos/mês):
+              Projeção no volume estimado (<strong id="proj-volume">—</strong>/mês):
             </div>
             <div class="grid grid-cols-2 gap-3 mt-2">
               <div>

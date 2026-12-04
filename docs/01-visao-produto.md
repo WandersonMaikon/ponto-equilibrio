@@ -1,56 +1,80 @@
 # 01 · Visão do Produto
 
-> **Ponto Equilíbrio**: saber o preço certo de um bolo em 2 minutos, pelo celular, sem planilha.
+> **Ponto Equilíbrio**: saber o preço certo de qualquer produto que você faz, em poucos minutos, pelo celular e sem planilha.
 
 ## 1. Problema
 
-Quem faz bolo em casa para vender geralmente decide o preço de um destes jeitos:
+Quem transforma matéria-prima em produto para vender (bolo, brigadeiro, salgado, pão, marmita, sabonete, vela, peça de crochê) costuma decidir o preço de um destes jeitos:
 
 - **copia o preço da concorrência**, sem saber se cobre os próprios custos;
-- **multiplica o custo dos ingredientes por 2 ou 3**, e esquece gás, energia, embalagem, taxa da maquininha e, acima de tudo, **o próprio tempo**;
+- **multiplica o custo da matéria-prima por 2 ou 3**, e esquece energia, gás, embalagem, taxa da maquininha e, principalmente, **o próprio tempo**;
 - **usa uma planilha** que dá trabalho para manter e não abre bem no celular.
 
-O resultado é vender muito e ganhar pouco, ou trabalhar de graça sem perceber. O que falta não é fazer conta: falta **visibilidade** de para onde vai cada real cobrado.
+O resultado é vender muito e ganhar pouco, ou trabalhar de graça sem perceber. O que falta não é saber fazer conta: falta **ver para onde vai cada real cobrado**.
+
+O problema é o mesmo em qualquer tipo de produto. Muda o vocabulário (receita, fórmula, peça) e mudam os custos que pesam mais (forno na confeitaria, essência no sabonete, linha no crochê). A conta é a mesma.
 
 ## 2. Para quem
 
-### Persona principal: Marta, 42 anos, confeiteira caseira
+Pessoas no Brasil que **produzem em pequena escala, a partir de matéria-prima, para vender**: em casa, num ateliê ou numa cozinha pequena, quase sempre sozinhas ou com uma ou duas pessoas ajudando.
 
-- Vende bolos caseiros e de festa por WhatsApp e Instagram, às vezes pelo iFood.
-- É MEI ou está pensando em formalizar.
-- Usa **só o celular** e não tem computador em casa.
-- Sabe quanto paga em cada ingrediente, mas nunca calculou o valor da própria hora.
-- O que ela pensa: *"Todo mundo diz que meu bolo está barato, mas tenho medo de subir o preço e perder cliente."*
+O que essas pessoas têm em comum:
 
-### Persona secundária: Lucas, 28 anos, começando a vender
+- compram matéria-prima em pacote, quilo ou litro e usam só uma parte em cada produção;
+- uma produção (um lote) rende uma ou várias unidades: um bolo, 50 brigadeiros, 12 sabonetes;
+- vendem por unidade, dúzia, cento, quilo ou fatia;
+- vendem por WhatsApp, Instagram, feira, encomenda ou aplicativo de entrega;
+- são MEI ou informais, e usam principalmente o celular.
 
-- Quer transformar um hobby em renda extra.
-- Precisa saber **quantos bolos por mês** tem de vender para valer a pena: o ponto de equilíbrio.
+### Perfis (hipóteses a validar)
+
+Estes perfis orientam as decisões até os testes com pessoas reais (ver [05-roadmap.md](05-roadmap.md)). Eles não descrevem pessoas reais e devem ser revistos depois das entrevistas.
+
+| Perfil | Situação | O que precisa do app |
+|---|---|---|
+| **Já vende e cobra no "chute"** | Vende há algum tempo, tem clientela, acha que ganha pouco | Descobrir o custo real e um preço que pague o próprio trabalho |
+| **Está começando** | Quer transformar um hobby em renda extra | Saber quanto precisa vender por mês para valer a pena: o ponto de equilíbrio |
+| **Vende vários produtos** | Tem um cardápio ou catálogo com itens que dividem a mesma matéria-prima | Atualizar o preço de um insumo e ver todos os produtos recalculados |
+
+### Exemplos de produtos que o app deve atender
+
+| Área | Exemplos |
+|---|---|
+| Confeitaria e padaria | bolo, bolo de pote, brigadeiro, cupcake, pão, biscoito |
+| Salgados e refeições | coxinha (por cento), empada, marmita, congelados |
+| Bebidas e conservas | geleia, licor, molho, conserva |
+| Cuidados pessoais e casa | sabonete, vela, sabão, aromatizador |
+| Artesanato | crochê, bijuteria, costura, papelaria personalizada |
 
 ## 3. Proposta de valor
 
 | A pessoa quer… | O app entrega… |
 |---|---|
 | Saber quanto cobrar | **Preço sugerido** calculado "por dentro", que garante a margem real mesmo com taxas |
-| Entender se compensa | **Lucro líquido por bolo** e **ponto de equilíbrio** mensal |
-| Valorizar o próprio trabalho | **Mão de obra** como custo, a partir do ganho mensal que ela quer ter |
-| Não esquecer nenhum custo | Gás, energia, embalagem e custos fixos rateados, com padrões realistas |
+| Entender se compensa | **Lucro por unidade** e **ponto de equilíbrio** mensal |
+| Valorizar o próprio trabalho | **Mão de obra** como custo, a partir do quanto a pessoa quer ganhar por mês |
+| Não esquecer nenhum custo | Matéria-prima, energia, gás, embalagem e custos fixos rateados, com padrões de partida para cada tipo de produto |
+| Vender do jeito que já vende | Preço por unidade, dúzia, cento, quilo ou fatia, a partir do rendimento de cada produção |
 | Explicar o preço ao cliente | **Composição visual** do preço e um resumo pronto para compartilhar |
 
 ## 4. Princípios do produto
 
-1. **Celular primeiro.** Cada tela é pensada para uma mão e um polegar. Áreas de toque de pelo menos 44 px e campos de 16 px (para o iPhone não dar zoom).
-2. **Funciona sem internet.** Uma cozinha nem sempre tem sinal bom. Nenhuma função essencial depende de rede.
-3. **Resposta imediata.** Cada número digitado atualiza o preço na hora. Não existe botão "Calcular".
-4. **Padrões que ensinam.** Os valores iniciais são realistas e cada fórmula aparece em uma dica. A pessoa aprende a precificar usando o app.
-5. **Linguagem da cozinha, não do contador.** "Quanto você quer ganhar por mês", e não "pró-labore"; "bolos na fornada", e não "lote".
-6. **Os dados são da pessoa.** Ficam no aparelho dela. Sem cadastro obrigatório.
+1. **Um modelo de cálculo para qualquer produto.** Nada no cálculo é específico de bolo, de comida ou de artesanato. O tipo de produto só muda os **padrões de partida** e as **palavras** usadas na tela.
+2. **Custos que não se aplicam ficam fora do caminho.** Quem faz crochê não usa forno. Cada custo de produção (gás, energia, equipamento) é opcional e só aparece quando faz sentido.
+3. **Celular primeiro.** Cada tela é pensada para uma mão e um polegar. Áreas de toque de pelo menos 44 px e campos de 16 px (para o iPhone não dar zoom).
+4. **Funciona sem internet.** Cozinha, ateliê e feira nem sempre têm sinal bom. Nenhuma função essencial depende de rede.
+5. **Resposta imediata.** Cada número digitado atualiza o preço na hora. Não existe botão "Calcular".
+6. **Padrões que ensinam.** Os valores iniciais são realistas para o tipo de produto escolhido, e cada fórmula aparece em uma dica. A pessoa aprende a precificar usando o app.
+7. **Linguagem de quem produz, não do contador.** "Quanto você quer ganhar por mês", e não "pró-labore"; "quantas unidades rende", e não "lote econômico".
+8. **Os dados são da pessoa.** Ficam no aparelho dela. Sem cadastro obrigatório ([ADR-0002](adr/0002-dados-locais-no-aparelho.md)).
 
 ## 5. Escopo
 
-### Dentro do escopo (MVP)
+### Dentro do escopo
 
-- Calcular o preço de **uma receita por vez** com ingredientes, gás, energia, embalagem, mão de obra, custos fixos, margem e taxas.
+- Calcular o preço de um produto a partir de: matérias-primas (quanto se paga pelo pacote e quanto se usa), custos de produção opcionais (energia, gás, equipamento), embalagem, tempo de trabalho, custos fixos rateados, margem e taxas de venda.
+- **Rendimento:** uma produção rende N unidades, e o preço sai por unidade e na forma de venda escolhida (dúzia, cento, quilo, fatia).
+- **Tipos de produto como ponto de partida:** escolher, por exemplo, "Confeitaria", "Salgados" ou "Sabonete" preenche padrões e vocabulário, e tudo pode ser editado depois.
 - Ponto de equilíbrio e projeção mensal.
 - Salvar automaticamente no aparelho.
 - Compartilhar o resumo (WhatsApp, área de transferência).
@@ -58,29 +82,52 @@ O resultado é vender muito e ganhar pouco, ou trabalhar de graça sem perceber.
 
 ### Fora do escopo (por enquanto)
 
+- Revenda de produtos comprados prontos, sem transformação de matéria-prima.
+- Precificação de serviços (manicure, aulas, consertos).
 - Controle de estoque, pedidos, agenda de entregas.
 - Emissão de nota fiscal e controle financeiro completo.
 - Conta de usuário e sincronização em nuvem (ver [05-roadmap.md](05-roadmap.md), fase 4).
-- Produtos que não sejam bolo (o modelo já permite, mas a linguagem e os padrões são de bolo).
+- Outros países, idiomas e moedas. O app é em português do Brasil, em reais, e considera MEI e informalidade.
+
+### Mudança em relação à versão anterior desta visão
+
+A primeira versão era sobre **bolo caseiro**, porque o público e os padrões vieram do protótipo (`prototipo/`). Esta versão deixa o protótipo de lado como definição de público e amplia para qualquer produção artesanal a partir de matéria-prima.
+
+A estrutura da conta da v0.2 serve para qualquer produto (custo total, precificação por dentro, ponto de equilíbrio). O que ainda é de bolo:
+
+- **Palavras na tela, nos documentos e no código:** "bolos na fornada", "lucro por bolo", `cakesPerBatch`.
+- **Padrões iniciais:** de um bolo caseiro.
+- **Forno como custo de produção fixo:** precisa virar opcional, ao lado de outros (energia de aparelhos, equipamento).
+- **Rendimento só no forno:** hoje a matéria-prima é lançada por unidade e só o forno é dividido pela fornada. Para 50 brigadeiros ou 12 sabonetes, a pessoa precisa lançar a matéria-prima **da produção inteira** e dividir tudo pelo rendimento. Isso muda o modelo de cálculo e o caso de ouro, e pede atualização das regras de negócio e dos testes.
+
+A adaptação dos outros documentos, da interface e do código vem depois desta visão ser aprovada.
 
 ## 6. Como vamos medir sucesso
 
 | Métrica | Meta inicial |
 |---|---|
 | Tempo até o primeiro preço calculado com dados próprios | < 3 minutos |
+| Nos testes, pessoas de pelo menos **3 áreas diferentes** (ex.: confeitaria, salgados, sabonete) precificam um produto sem ajuda | todas |
 | Pessoas que voltam ao app na semana seguinte | > 30% |
 | Pessoas que usam "Compartilhar resumo" | > 20% |
 | Avaliação qualitativa: "agora sei quanto cobrar" | maioria das entrevistas |
 
-> Sem servidor, as métricas de uso vêm de testes com usuárias reais e, se for o caso, de uma telemetria anônima e opcional decidida em ADR própria.
+> Sem servidor, as métricas de uso vêm de testes com pessoas reais e, se for o caso, de uma telemetria anônima e opcional decidida em ADR própria.
 
 ## 7. Glossário
 
 | Termo | Significado no app |
 |---|---|
-| **Custo total unitário** | Tudo o que um bolo custa: ingredientes, gás, energia, embalagem, mão de obra e a parte dos custos fixos |
+| **Produto** | O que a pessoa vende: um bolo, um cento de coxinhas, um sabonete |
+| **Matéria-prima** | O que é comprado e transformado: farinha, glicerina, linha, essência. Tem preço de pacote e quantidade usada por produção |
+| **Produção (lote)** | Uma rodada de fabricação: uma fornada, uma panela, uma forma de sabonete |
+| **Rendimento** | Quantas unidades uma produção rende: 1 bolo, 50 brigadeiros, 12 sabonetes |
+| **Forma de venda** | Como o produto é vendido: unidade, dúzia, cento, quilo ou fatia |
+| **Custos de produção** | Gastos para produzir além da matéria-prima: energia, gás, uso de equipamento. Opcionais, conforme o produto |
+| **Custo total unitário** | Tudo o que uma unidade custa: matéria-prima, custos de produção, embalagem, mão de obra e a parte dos custos fixos |
 | **Precificação por dentro** | Preço = custo ÷ (1 − margem − taxa). Garante que a margem é sobre o **preço final**, não sobre o custo |
 | **Markup** | Preço ÷ custo. Quantas vezes o preço é maior que o custo |
-| **Margem de contribuição** | Preço − custos variáveis. Quanto cada bolo "sobra" para pagar os custos fixos |
-| **Ponto de equilíbrio** | Quantos bolos por mês pagam todos os custos fixos. Acima disso, cada bolo vendido é lucro |
+| **Margem de contribuição** | Preço − custos variáveis. Quanto cada unidade vendida "sobra" para pagar os custos fixos |
+| **Ponto de equilíbrio** | Quantas unidades por mês pagam todos os custos fixos. Acima disso, cada unidade vendida dá lucro |
 | **Custos fixos** | Despesas mensais que existem com ou sem venda: MEI, internet, água, aluguel |
+| **Tipo de produto** | Um modelo de partida (ex.: Confeitaria, Salgados, Sabonete) com padrões e palavras próprios. Não muda a conta |

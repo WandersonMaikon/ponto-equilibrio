@@ -2,6 +2,7 @@
 
 - **Status:** Proposta
 - **Data:** 2026-12-03
+- **Revisão:** o [ADR-0003](0003-react-vite-tailwind.md) (proposta) substitui os itens 2, 3 e 4 para a fase 2
 
 ## Contexto
 
