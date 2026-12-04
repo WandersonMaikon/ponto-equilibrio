@@ -6,24 +6,32 @@ O cálculo inclui ingredientes, gás, energia, embalagem, **o valor do seu tempo
 
 ## Status
 
-🟡 **Fase 0: Fundação concluída.** Já existem o protótipo funcional, a documentação e o motor de cálculo testado. Próximo passo: [Fase 1, MVP](docs/05-roadmap.md).
+🟡 **v0.2: MVP da Fase 1 pronto para testar.** O app é instalável, funciona offline, salva no aparelho e compartilha o resumo. Falta testar em celulares reais e publicar. Ver o [roadmap](docs/05-roadmap.md).
 
 ## Rodar
 
 ```bash
-npm test         # testes do motor de cálculo (Node 20+, sem dependências)
-npm run dev      # servidor local em http://localhost:3000
+npm test          # 30 testes (Node 20+, sem dependências)
+npm run dev       # servidor local em http://localhost:3000
+npm run build:css # regera assets/css/app.css depois de mudar classes ou src/styles/app.css
 ```
 
-Protótipo: abra `http://localhost:3000/prototipo/calculadora_bolo_mobile.html` (ou dê dois cliques no arquivo).
+O service worker só funciona em `localhost` ou `https`. Ele responde primeiro do cache, então uma mudança no código aparece no **segundo** recarregamento (ou use DevTools → Application → "Update on reload").
+
+Protótipo original: `http://localhost:3000/prototipo/calculadora_bolo_mobile.html`.
 
 ## Estrutura
 
 ```
-prototipo/            protótipo original em HTML único (referência, não editar)
-src/core/pricing.js   motor de cálculo puro: TODA regra de negócio mora aqui
-tests/                testes do motor (node:test)
-docs/                 visão, regras, arquitetura, design, roadmap, backlog, ADRs
+index.html, sw.js, manifest.webmanifest   o app (PWA)
+src/core/      regras de negócio puras: TODA conta mora aqui
+src/state/     persistência no aparelho
+src/ui/        renderização e eventos
+src/styles/    fonte do CSS (Tailwind)
+assets/        CSS gerado, fontes e ícones
+tests/         node:test
+prototipo/     protótipo original (referência, não editar)
+docs/          visão, regras, arquitetura, design, roadmap, backlog, ADRs
 ```
 
 ## Documentação

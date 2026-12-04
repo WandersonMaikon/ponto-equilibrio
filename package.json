@@ -1,12 +1,13 @@
 {
   "name": "ponto-equilibrio",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Calculadora de precificação para confeiteiras e confeiteiros caseiros",
   "type": "module",
   "scripts": {
     "test": "node --test",
-    "dev": "npx --yes serve ."
+    "dev": "npx --yes serve@14 -l 3000 .",
+    "build:css": "npx --yes tailwindcss@3.4.19 -c tailwind.config.cjs -i src/styles/app.css -o assets/css/app.css --minify"
   },
   "engines": {
     "node": ">=20"

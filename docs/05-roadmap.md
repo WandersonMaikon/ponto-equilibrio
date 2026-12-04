@@ -7,16 +7,18 @@
 - [x] Motor de cálculo extraído para `src/core/pricing.js`
 - [x] Testes do motor com o caso de ouro (`npm test`)
 
-## Fase 1: MVP utilizável no celular
+## Fase 1: MVP utilizável no celular 🟡 *(v0.2, dez/2026)*
 
 **Objetivo:** Marta instala o app, coloca a receita dela, fecha o navegador e, quando volta, está tudo lá.
 
-- [ ] Montar `index.html` a partir do protótipo, usando `src/core/pricing.js` (BL-01)
-- [ ] Salvamento automático no aparelho (BL-02)
-- [ ] PWA: manifest, ícones, service worker e fontes locais (BL-03)
-- [ ] Compartilhar resumo pelo WhatsApp (Web Share API) (BL-04)
-- [ ] Corrigir inconsistências do protótipo (BL-05, BL-08, BL-09, BL-11)
-- [ ] Acessibilidade básica (BL-10)
+- [x] Montar `index.html` a partir do protótipo, usando `src/core/pricing.js` (BL-01)
+- [x] Salvamento automático no aparelho (BL-02)
+- [x] PWA: manifest, ícones, service worker e fontes locais (BL-03)
+- [x] Compartilhar resumo pelo WhatsApp (Web Share API) (BL-04)
+- [x] Corrigir inconsistências do protótipo (BL-05, BL-08, BL-09, BL-11, BL-12)
+- [x] Acessibilidade básica (BL-10)
+- [ ] Ajustes pequenos encontrados nos testes (BL-13, BL-14)
+- [ ] Testar num Android e num iPhone de verdade (instalar, modo avião, compartilhar)
 - [ ] Publicar em hospedagem estática (GitHub Pages, Netlify ou Cloudflare Pages)
 - [ ] **Teste com 3 a 5 confeiteiras reais** e entrevistas curtas
 

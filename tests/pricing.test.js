@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import {
   calculatePricing,
   ingredientCost,
-  gasCost,
-  energyCost,
+  ovenCost,
+  appliancesCost,
   laborCost,
   fixedCostPerUnit,
   toNumber,
@@ -14,16 +14,13 @@ import {
 const close = (actual, expected, eps = 0.005) =>
   assert.ok(Math.abs(actual - expected) < eps, `esperado ≈ ${expected}, recebido ${actual}`);
 
-const withDefaults = (overrides = {}) => ({
-  ...structuredClone(DEFAULT_INPUT),
-  ...overrides,
-});
+const withDefaults = (overrides = {}) => ({ ...structuredClone(DEFAULT_INPUT), ...overrides });
 
 test('toNumber trata vazio, texto e negativos', () => {
   assert.equal(toNumber(''), 0);
   assert.equal(toNumber('abc'), 0);
   assert.equal(toNumber(-5), 0);
-  assert.equal(toNumber('2,5'), 2); // parseFloat para na vírgula — a UI deve usar ponto
+  assert.equal(toNumber('2,5'), 2); // parseFloat para na vírgula — a UI deve enviar ponto
   assert.equal(toNumber(0, 1), 1);
 });
 
@@ -32,21 +29,28 @@ test('custo de ingrediente é proporcional ao uso', () => {
   assert.equal(ingredientCost({ packPrice: 10, packQty: 0, usedQty: 5 }), 0);
 });
 
-test('gás: botijão P13, consumo por hora e divisão pela fornada', () => {
-  const g = gasCost({ cylinderPrice: 117, consumptionKgH: 0.15, minutes: 50, cakesPerBatch: 1 });
+test('forno a gás: botijão P13, consumo por hora e divisão pela fornada', () => {
+  const base = { type: 'gas', gasCylinderPrice: 117, gasConsumptionKgH: 0.15, minutes: 50 };
+  const g = ovenCost({ ...base, cakesPerBatch: 1 });
   close(g.pricePerKg, 9);
   close(g.costPerHour, 1.35);
   close(g.cost, 1.125);
-  const g2 = gasCost({ cylinderPrice: 117, consumptionKgH: 0.15, minutes: 50, cakesPerBatch: 2 });
-  close(g2.cost, 0.5625);
-  // fornada inválida vira 1
-  assert.equal(gasCost({ cylinderPrice: 117, consumptionKgH: 0.15, minutes: 50, cakesPerBatch: 0 }).cakesPerBatch, 1);
+  close(ovenCost({ ...base, cakesPerBatch: 2 }).cost, 0.5625);
+  assert.equal(ovenCost({ ...base, cakesPerBatch: 0 }).cakesPerBatch, 1);
 });
 
-test('energia: kWh × tarifa', () => {
-  const e = energyCost({ watts: 600, minutes: 6, tariffKwh: 0.95 });
-  close(e.kwh, 0.06, 1e-9);
-  close(e.cost, 0.057, 1e-9);
+test('forno elétrico: kWh × tarifa, dividido pela fornada (BL-05)', () => {
+  const oven = { type: 'electric', electricWatts: 2000, minutes: 50, cakesPerBatch: 1 };
+  const e1 = ovenCost(oven, 0.95);
+  close(e1.kwhPerBatch, 1.6667, 0.001);
+  close(e1.cost, 1.5833, 0.001);
+  close(ovenCost({ ...oven, cakesPerBatch: 2 }, 0.95).cost, 0.7917, 0.001);
+});
+
+test('eletrodomésticos: kWh × tarifa, por bolo', () => {
+  const a = appliancesCost({ applianceWatts: 600, applianceMinutes: 6, tariffKwh: 0.95 });
+  close(a.kwh, 0.06, 1e-9);
+  close(a.cost, 0.057, 1e-9);
 });
 
 test('mão de obra e custos fixos', () => {
@@ -54,11 +58,10 @@ test('mão de obra e custos fixos', () => {
   close(l.hourlyRate, 22);
   close(l.cost, 11);
   close(fixedCostPerUnit({ monthlyFixedCosts: 300, monthlyVolume: 100 }).cost, 3);
-  // volume zero não divide por zero
   close(fixedCostPerUnit({ monthlyFixedCosts: 300, monthlyVolume: 0 }).cost, 300);
 });
 
-test('cenário padrão do protótipo (caso de ouro)', () => {
+test('cenário padrão (caso de ouro)', () => {
   const r = calculatePricing(withDefaults());
   close(r.subtotalIngredients, 9.495);
   close(r.subtotalUtilities, 1.182);
@@ -68,17 +71,16 @@ test('cenário padrão do protótipo (caso de ouro)', () => {
   close(r.netProfit, 11.647);
   close(r.effectiveMarginPct, 30);
   close(r.markup, 1.4286);
-  // margem de contribuição = 38,82 − (9,50 + 1,18 + 2,50 + 11,00) = 14,65 → 300 / 14,65 = 20,5 → 21
   close(r.contributionMargin, 14.647);
   assert.equal(r.breakEvenUnits, 21);
+  assert.equal(r.isLoss, false);
   close(r.projectedRevenue, 3882.43, 0.01);
   close(r.projectedTotalGain, 2264.73, 0.01);
 });
 
 test('a soma da composição fecha no preço final', () => {
   const r = calculatePricing(withDefaults({ salesFeePct: 15 }));
-  const sum = r.breakdown.reduce((s, i) => s + i.value, 0);
-  close(sum, r.finalPrice);
+  close(r.breakdown.reduce((s, i) => s + i.value, 0), r.finalPrice);
   close(r.breakdown.reduce((s, i) => s + i.pct, 0), 100, 0.01);
 });
 
@@ -107,7 +109,7 @@ test('margem zero: preço = custo e ponto de equilíbrio = volume estimado', () 
   const r = calculatePricing(withDefaults({ marginPct: 0 }));
   close(r.finalPrice, r.totalUnitCost);
   close(r.netProfit, 0);
-  // contribuição = custo fixo unitário (3,00) → 300 / 3 = 100
+  assert.equal(r.isLoss, false);
   assert.equal(r.breakEvenUnits, 100);
 });
 
@@ -117,4 +119,14 @@ test('sem contribuição positiva o ponto de equilíbrio é null', () => {
     fixed: { monthlyFixedCosts: 0, monthlyVolume: 100 },
   });
   assert.equal(r.breakEvenUnits, null);
+});
+
+test('margem + taxa absurdas com arredondamento não geram prejuízo falso', () => {
+  const r = calculatePricing(withDefaults({ marginPct: 0, salesFeePct: 0, roundUp: true }));
+  assert.equal(r.isLoss, false);
+});
+
+test('margem + taxa = 95% exatos também acende o aviso (ponto flutuante)', () => {
+  const r = calculatePricing(withDefaults({ marginPct: 80, salesFeePct: 15 }));
+  assert.equal(r.divisorClamped, true);
 });

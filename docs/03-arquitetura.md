@@ -1,52 +1,48 @@
 # 03 · Arquitetura
 
-## Estado atual
+## Estrutura (v0.2)
+
+Decisões registradas em [`adr/`](adr/). O protótipo em `prototipo/` continua congelado, como referência visual e funcional.
 
 ```
-prototipo/calculadora_bolo_mobile.html   ← protótipo de referência (1 arquivo, ~89 KB)
-src/core/pricing.js                       ← motor de cálculo puro, extraído do protótipo
-tests/pricing.test.js                     ← testes do motor (node:test, sem dependências)
-```
-
-O protótipo tem tudo num arquivo só: HTML, Tailwind 3 compilado e embutido, e JS com estado global, renderização por `innerHTML` e eventos `oninput` inline. Ele funciona bem e é a **referência visual e funcional**. O motor de cálculo já está separado e testado em `src/core`.
-
-## Arquitetura alvo (MVP)
-
-Decisões registradas em [`adr/`](adr/).
-
-```
-index.html                 ← casca da página (marcação vinda do protótipo)
+index.html                 ← página do app (marcação vinda do protótipo, sem JS embutido)
 manifest.webmanifest       ← PWA: nome, ícones, cor do tema
-sw.js                      ← service worker: cache offline (cache-first)
+sw.js                      ← service worker: stale-while-revalidate (ASSETS conferido por teste)
+tailwind.config.cjs        ← só gera CSS
 assets/
-  css/app.css              ← Tailwind compilado + estilos próprios
-  icons/                   ← ícones do PWA
+  css/app.css              ← GERADO por `npm run build:css` (não editar à mão)
+  fonts/                   ← Inter e Plus Jakarta Sans variáveis, subconjunto latin (OFL)
+  icons/                   ← icon.svg (fonte) + PNGs 32/180/192/512 + maskable
 src/
-  core/                    ← regras de negócio PURAS (sem DOM). 100% testadas.
-    pricing.js
-    units.js               ← (fase 2) conversão g/kg, ml/L, dúzia
+  styles/app.css           ← FONTE do CSS: @font-face, componentes, regras de celular
+  core/                    ← regras de negócio PURAS (sem DOM), testadas
+    pricing.js             ← motor de cálculo, DEFAULT_INPUT, LIMITS
+    format.js              ← formatBRL, formatPct, pluralize
+    summary.js             ← texto da ficha para compartilhar
   state/
-    store.js               ← estado da receita + assinatura de mudanças
-    storage.js             ← persistência (localStorage → IndexedDB)
+    storage.js             ← load/save/migrate com schemaVersion (storage injetável)
   ui/
-    format.js              ← formatBRL, formatPct
-    ingredients.js         ← lista de ingredientes
-    results.js             ← card de preço, métricas, barra mobile
-    donut.js               ← gráfico SVG de composição
-    share.js               ← Web Share API / clipboard
+    dom.js                 ← $, escapeHtml, debounce, getPath/setPath
+    ingredients.js         ← lista de ingredientes (delegação de eventos)
+    results.js             ← card de preço, subtotais, rosca, projeção, barra mobile
+    share.js               ← Web Share no celular, clipboard no resto
+    toast.js               ← avisos com ação "Desfazer"
   main.js                  ← liga tudo
-tests/
+tests/                     ← pricing, storage, summary, sw (node:test)
 ```
 
 ### Fluxo de dados (mão única)
 
 ```
- entrada do usuário ─▶ store.update(campo, valor)
-                             │
-                             ├─▶ storage.save(estado)       (com debounce)
-                             │
-                             └─▶ calculatePricing(estado) ─▶ ui.render(resultado)
+ campo com data-bind="oven.minutes" ─▶ setPath(state, …) ─▶ update()
+                                                              │
+                          ┌───────────────────────────────────┤
+                          ▼                                   ▼
+          calculatePricing(state) ─▶ renderResults()   save(localStorage)  (debounce 300 ms)
 ```
+
+- Campos simples são ligados ao estado pelo atributo `data-bind` (caminho no objeto). Os pares campo/slider com o mesmo `data-bind` se sincronizam sozinhos.
+- A lista de ingredientes só é recriada quando muda de estrutura (adicionar, remover, restaurar). Ao digitar, só a linha é atualizada e o foco não se perde.
 
 - **O `core` não conhece o DOM.** Recebe um objeto e devolve um objeto. Por isso é testável no Node.
 - **A UI não faz conta.** Ela só lê o resultado de `calculatePricing` e formata.
@@ -58,13 +54,15 @@ tests/
 
 O formato é o de `DEFAULT_INPUT` em `pricing.js`, com um campo de versão:
 
+Chave no `localStorage`: `pe:v1:recipe`.
+
 ```jsonc
 {
   "schemaVersion": 1,
   "recipeName": "Bolo de Laranja…",
-  "ingredients": [{ "id": "…", "name": "…", "packPrice": 6, "packQty": 1000, "usedQty": 450, "unit": "g" }],
-  "gas": { "cylinderPrice": 117, "consumptionKgH": 0.15, "minutes": 50, "cakesPerBatch": 1 },
-  "energy": { "watts": 600, "minutes": 6, "tariffKwh": 0.95 },
+  "ingredients": [{ "id": 1, "name": "…", "packPrice": 6, "packQty": 1000, "usedQty": 450, "unit": "g" }],
+  "oven": { "type": "gas", "minutes": 50, "cakesPerBatch": 1, "gasCylinderPrice": 117, "gasConsumptionKgH": 0.15, "electricWatts": 2000 },
+  "energy": { "tariffKwh": 0.95, "applianceWatts": 600, "applianceMinutes": 6 },
   "packaging": 2.5,
   "labor": { "monthlySalary": 2640, "monthlyHours": 120, "activeMinutes": 30 },
   "fixed": { "monthlyFixedCosts": 300, "monthlyVolume": 100 },
@@ -97,5 +95,9 @@ Hoje cada receita repete dados que são do negócio inteiro. Na fase 2 a separa�
 
 ## Testes
 
-- `npm test`: motor de cálculo (node:test, sem dependências).
-- Fase 1: testes de `storage` (migração de `schemaVersion`) e um teste de fumaça da UI com Playwright (opcional).
+- `npm test`: 30 testes com node:test, sem dependências.
+  - `pricing`: fórmulas e caso de referência
+  - `storage`: salvar e carregar, JSON corrompido, migração, saneamento
+  - `summary`: texto compartilhado
+  - `sw`: todo módulo, fonte e ícone está no cache offline
+- A UI foi verificada no Chrome (desktop e 390 px). Teste automatizado de UI (Playwright) fica para quando a UI crescer.

@@ -14,25 +14,35 @@ subtotal_ingredientes = Σ custo_ingrediente
 - Se `qtd_pacote = 0`, o custo do ingrediente é 0 (não dá erro).
 - A receita precisa ter **pelo menos 1 ingrediente**.
 
-## RN-02 · Gás de cozinha
+## RN-02 · Forno (gás ou elétrico)
 
+O forno é **a gás ou elétrico**, e nos dois casos o custo é dividido pelos bolos da fornada (`bolos_na_fornada`, inteiro ≥ 1).
+
+**A gás (padrão):**
 ```
 preço_kg     = preço_botijão ÷ 13          (botijão P13)
 custo_hora   = preço_kg × consumo_kg_h
-custo_gás    = custo_hora × (minutos_forno ÷ 60) ÷ bolos_na_fornada
+custo_forno  = custo_hora × (minutos_forno ÷ 60) ÷ bolos_na_fornada
+```
+Consumo de referência de um forno doméstico: 0,15 kg/h.
+
+**Elétrico:**
+```
+kWh_fornada  = watts_forno × (minutos_forno ÷ 60) ÷ 1000
+custo_forno  = kWh_fornada × tarifa_kWh ÷ bolos_na_fornada
+```
+A potência nominal é o pior caso. Com o termostato ligando e desligando, o consumo real costuma ser menor, e a interface avisa isso.
+
+> Até a v0.1 (protótipo) o forno elétrico era lançado como "energia", sem dividir pela fornada (BL-05, corrigido na v0.2).
+
+## RN-03 · Eletrodomésticos (batedeira, liquidificador)
+
+```
+kWh            = watts × (minutos ÷ 60) ÷ 1000
+custo_aparelhos = kWh × tarifa_kWh            (por bolo, não divide pela fornada)
 ```
 
-- `bolos_na_fornada` é inteiro ≥ 1.
-- Consumo de referência de um forno doméstico: 0,15 kg/h.
-
-## RN-03 · Energia elétrica
-
-```
-kWh          = watts × (minutos ÷ 60) ÷ 1000
-custo_energia = kWh × tarifa_kWh
-```
-
-- ⚠️ **No protótipo a energia NÃO é dividida pelos bolos da fornada**, e o gás é. Quem usa forno elétrico paga o forno inteiro em cada bolo. Isso está no backlog (BL-05).
+A mesma `tarifa_kWh` vale para o forno elétrico.
 
 ## RN-04 · Embalagem
 
@@ -63,7 +73,7 @@ custo_total = ingredientes + gás + energia + embalagem + mão_de_obra + custo_f
 
 ```
 divisor      = 1 − (margem% + taxa%) ÷ 100
-se divisor ≤ 0,05 → divisor = 0,05 e mostra aviso
+se divisor ≤ 0,05 → divisor = 0,05 e mostra aviso   (com tolerância de 1e-9: 1 − 0,95 não dá 0,05 exato em ponto flutuante)
 preço_exato  = custo_total ÷ divisor
 preço_final  = arredondar ? teto(preço_exato) : preço_exato
 ```
@@ -104,7 +114,9 @@ ganho_total       = (lucro_líquido + mão_de_obra) × volume_estimado
 
 ## RN-12 · Composição do preço
 
-Sete fatias, cuja soma é igual ao preço final: Ingredientes, Gás e Energia, Embalagem, Mão de Obra, Custos Fixos, Taxas de Venda, Lucro Líquido (mínimo 0 no gráfico).
+Sete fatias, cuja soma é igual ao preço final: Ingredientes, Forno e Energia, Embalagem, Mão de Obra, Custos Fixos, Taxas de Venda, Lucro Líquido (mínimo 0 no gráfico).
+
+Se o lucro for negativo (`isLoss`), a legenda, o card e a barra mobile mostram **"Prejuízo"** em rosa, com o valor negativo. Com os limites atuais (margem ≤ 80%, divisor ≥ 0,05) isso não deve acontecer; a proteção existe para quando as regras mudarem.
 
 ## Cenário padrão (caso de ouro dos testes)
 
@@ -127,18 +139,20 @@ Bolo de Laranja Caseiro, médio, aro 22 cm.
 | Faturamento (100 bolos) | R$ 3.882,43 |
 | Ganho total (salário + lucro) | R$ 2.264,73 |
 
-> O HTML do protótipo traz "12 bolos" e "R$ 3.805,00" escritos como texto inicial. Esses valores estão **desatualizados** e o JS os substitui ao carregar (BL-09).
+> O HTML do protótipo traz "12 bolos" e "R$ 3.805,00" escritos como texto inicial. Esses valores estão **desatualizados** (BL-09, corrigido: o app novo começa com "—" e o JS preenche).
 
 ## Valores padrão e limites
 
 | Campo | Padrão | Mín. | Máx. |
 |---|---|---|---|
+| Tipo de forno | gás | | |
 | Botijão P13 | R$ 117,00 | 0 | — |
-| Consumo do forno | 0,15 kg/h | 0 | — |
+| Consumo do forno a gás | 0,15 kg/h | 0 | — |
+| Potência do forno elétrico | 2.000 W | 0 | — |
 | Tempo de forno | 50 min | 0 | — |
 | Bolos na fornada | 1 | 1 | — |
-| Potência | 600 W | 0 | — |
-| Tempo de uso | 6 min | 0 | — |
+| Potência dos eletrodomésticos | 600 W | 0 | — |
+| Tempo de uso dos eletrodomésticos | 6 min | 0 | — |
 | Tarifa | R$ 0,95/kWh | 0 | — |
 | Embalagem | R$ 2,50 | 0 | — |
 | Ganho mensal | R$ 2.640 | 0 | — |
@@ -146,6 +160,6 @@ Bolo de Laranja Caseiro, médio, aro 22 cm.
 | Tempo ativo/bolo | 30 min | 0 | — |
 | Custos fixos/mês | R$ 300 | 0 | — |
 | Volume/mês | 100 | 1 | — |
-| Margem | 30% | 0 | 85 (campo) / 80 (slider) ⚠️ |
-| Taxa de venda | 0% | 0 | 50 (campo) / 40 (slider) |
+| Margem | 30% | 0 | 80 (campo e slider; `LIMITS` em pricing.js) |
+| Taxa de venda | 0% | 0 | 50 (campo e slider) |
 | Atalhos de taxa | Pix 0% · Maquininha 4% · iFood 15% · App + entrega 27% | | |

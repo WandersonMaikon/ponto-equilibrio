@@ -16,13 +16,17 @@ Guia para agentes de IA que trabalham neste repositório.
 - **Celular primeiro:** área de toque ≥ 44 px, `input` com 16 px no celular, `safe-area-inset`. Ver [docs/04-design-system.md](docs/04-design-system.md).
 - **Texto do usuário em `innerHTML`** sempre passa por `escapeHtml`.
 - **Nada sai do aparelho** ([ADR-0002](docs/adr/0002-dados-locais-no-aparelho.md)).
-- Moeda e percentuais sempre com `toLocaleString('pt-BR')`.
+- Moeda e percentuais sempre com `toLocaleString('pt-BR')` (use `src/core/format.js`).
+- **CSS:** edite `src/styles/app.css` ou as classes no HTML/JS e rode `npm run build:css`. Nunca edite `assets/css/app.css` à mão. Classe nova que não aparece no CSS significa que faltou rodar o build.
+- **Arquivo novo servido ao navegador?** Acrescente-o em `ASSETS` no `sw.js` e aumente `VERSION`. O `tests/sw.test.js` reclama se faltar.
+- **Mudou o formato salvo?** Aumente `SCHEMA_VERSION` e escreva a migração em `src/state/storage.js`, com teste.
 
 ## Comandos
 
 ```bash
-npm test      # node --test (motor de cálculo)
-npm run dev   # servidor estático local
+npm test           # node --test
+npm run dev        # servidor estático local (porta 3000)
+npm run build:css  # Tailwind CLI via npx → assets/css/app.css
 ```
 
 ## Onde está o trabalho
