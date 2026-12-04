@@ -12,6 +12,7 @@ let timer;
 /**
  * @param {string} message
  * @param {{ warning?: boolean, action?: string, onAction?: () => void, duration?: number }} [opts]
+ *   duration: em ms; 0 deixa o aviso na tela até a pessoa agir.
  */
 export function showToast(message, opts = {}) {
   const toast = $('toast');
@@ -41,7 +42,8 @@ export function showToast(message, opts = {}) {
 
   toast.classList.remove('translate-y-20', 'opacity-0');
   clearTimeout(timer);
-  timer = setTimeout(hide, opts.duration ?? (opts.action ? 6000 : 3000));
+  const duration = opts.duration ?? (opts.action ? 6000 : 3000);
+  if (duration > 0) timer = setTimeout(hide, duration);
 }
 
 function hide() {

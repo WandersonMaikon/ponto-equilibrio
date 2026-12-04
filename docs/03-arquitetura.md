@@ -7,7 +7,8 @@ Decisões registradas em [`adr/`](adr/). O protótipo em `prototipo/` continua c
 ```
 index.html                 ← página do app (marcação vinda do protótipo, sem JS embutido)
 manifest.webmanifest       ← PWA: nome, ícones, cor do tema
-sw.js                      ← service worker: stale-while-revalidate (ASSETS conferido por teste)
+sw.js                      ← service worker: stale-while-revalidate; versão nova espera a pessoa tocar em "Atualizar" (BL-14)
+scripts/sw-version.js      ← calcula a VERSION do sw.js pelo conteúdo dos arquivos (`npm run sw:version`)
 tailwind.config.cjs        ← só gera CSS
 assets/
   css/app.css              ← GERADO por `npm run build:css` (não editar à mão)
@@ -98,9 +99,9 @@ Hoje cada produto repete dados que são do negócio inteiro. Na fase 2 a separa�
 
 ## Testes
 
-- `npm test`: 37 testes com node:test, sem dependências.
+- `npm test`: 39 testes com node:test, sem dependências.
   - `pricing`: fórmulas e caso de referência
   - `storage`: salvar e carregar, JSON corrompido, migração (inclusive v1 → v2 sem mudar o preço), saneamento
   - `summary`: texto compartilhado
-  - `sw`: todo módulo, fonte e ícone está no cache offline
+  - `sw`: todo módulo, fonte e ícone está no cache offline; a `VERSION` corresponde ao conteúdo; a versão nova espera a pessoa
 - A UI foi verificada no Chrome (desktop e 390 px). Teste automatizado de UI (Playwright) fica para quando a UI crescer.

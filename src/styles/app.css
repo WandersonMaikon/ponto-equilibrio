@@ -159,7 +159,9 @@ input[type='number']::-webkit-outer-spin-button { opacity: 0.6; }
   body .app-header { position: static; }
   body .app-header p { display: none; }
   body .header-actions { align-self: stretch; }
-  body .header-actions button { flex: 1; justify-content: center; min-height: 44px; }
+  body .header-actions button { flex: 1; justify-content: center; min-height: 44px; white-space: nowrap; }
+  /* BL-13: "Restaurar" vira só ícone e não disputa espaço com os outros */
+  body .header-actions #reset-btn { flex: 0 0 44px; padding-left: 0; padding-right: 0; }
 
   body main { padding: 16px 12px; }
   body main section > div:last-child { padding: 12px; }

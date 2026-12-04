@@ -256,5 +256,42 @@ update();
 navigator.storage?.persist?.().catch(() => {});
 
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-  navigator.serviceWorker.register('./sw.js').catch(() => {});
+  registerServiceWorker();
+}
+
+// Versão nova (BL-14): o SW novo espera; a pessoa decide quando atualizar.
+async function registerServiceWorker() {
+  let updateRequested = false;
+  const offerUpdate = (worker) =>
+    showToast('Nova versão disponível.', {
+      action: 'Atualizar',
+      duration: 0,
+      onAction() {
+        updateRequested = true;
+        worker.postMessage('skip-waiting');
+      },
+    });
+
+  try {
+    const reg = await navigator.serviceWorker.register('./sw.js');
+    if (reg.waiting && navigator.serviceWorker.controller) offerUpdate(reg.waiting);
+    reg.addEventListener('updatefound', () => {
+      const worker = reg.installing;
+      worker?.addEventListener('statechange', () => {
+        if (worker.state === 'installed' && navigator.serviceWorker.controller) offerUpdate(worker);
+      });
+    });
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!updateRequested) return; // primeira instalação: não recarrega
+      updateRequested = false;
+      persist.flush();
+      location.reload();
+    });
+    // App instalado fica aberto por dias: procura versão nova ao voltar para ele.
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') reg.update().catch(() => {});
+    });
+  } catch {
+    // sem service worker o app funciona, só não fica offline
+  }
 }

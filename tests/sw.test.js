@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { computeVersion, readVersion } from '../scripts/sw-version.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const sw = readFileSync(join(root, 'sw.js'), 'utf8');
@@ -32,4 +33,14 @@ test('fontes e ícones referenciados estão no cache offline', () => {
 test('ícones do manifest existem', () => {
   const manifest = JSON.parse(readFileSync(join(root, 'manifest.webmanifest'), 'utf8'));
   for (const icon of manifest.icons) assert.ok(existsSync(join(root, icon.src)), icon.src);
+});
+
+test('VERSION do sw.js corresponde ao conteúdo dos arquivos (rode npm run sw:version)', () => {
+  assert.equal(readVersion(sw), computeVersion(sw, root));
+});
+
+test('o service worker novo espera a pessoa pedir para atualizar (BL-14)', () => {
+  const install = sw.slice(sw.indexOf("addEventListener('install'"), sw.indexOf("addEventListener('message'"));
+  assert.doesNotMatch(install, /skipWaiting/);
+  assert.ok(sw.includes("if (event.data === 'skip-waiting') self.skipWaiting();"));
 });

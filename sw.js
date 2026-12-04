@@ -1,9 +1,12 @@
 // Service worker — funciona offline (BL-03).
 // Estratégia: stale-while-revalidate. Responde do cache na hora e atualiza em
-// segundo plano; a versão nova aparece no próximo carregamento.
-// Ao adicionar um arquivo ao app, inclua-o em ASSETS (tests/sw.test.js confere).
+// segundo plano.
+// Versão nova (BL-14): o SW novo instala e ESPERA. O app mostra "Nova versão
+// disponível · Atualizar"; ao tocar, o app manda 'skip-waiting' e recarrega.
+// Ao adicionar ou mudar um arquivo do app, inclua-o em ASSETS e rode
+// `npm run sw:version` (tests/sw.test.js confere as duas coisas).
 
-const VERSION = 'pe-v2';
+const VERSION = 'pe-cb1538acee';
 
 const ASSETS = [
   './',
@@ -34,9 +37,13 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(VERSION)
-      .then((cache) => cache.addAll(ASSETS))
-      .then(() => self.skipWaiting()),
+      // cache: 'reload' ignora o cache HTTP do navegador: a versão nova baixa os arquivos novos.
+      .then((cache) => cache.addAll(ASSETS.map((url) => new Request(url, { cache: 'reload' })))),
   );
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data === 'skip-waiting') self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {

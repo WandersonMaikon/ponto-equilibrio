@@ -1,8 +1,9 @@
 # ADR-0003 · React + Vite + Tailwind para a fase 2
 
-- **Status:** Proposta
+- **Status:** Aceita em 2026-12-03
 - **Data:** 2026-12-03
-- **Substitui, se aceita:** itens 2, 3 e 4 do [ADR-0001](0001-web-estatico-sem-framework.md) (sem framework, sem build, service worker escrito à mão). Os itens 1 e 5 continuam valendo.
+- **Quando:** a migração começa depois de publicar a v0.3 (passo 1 do roteiro abaixo)
+- **Substitui:** itens 2, 3 e 4 do [ADR-0001](0001-web-estatico-sem-framework.md) (sem framework, sem build, service worker escrito à mão). Os itens 1 e 5 continuam valendo.
 
 ## Contexto
 
@@ -62,7 +63,7 @@ O público usa celular, às vezes com internet ruim. O JavaScript da primeira ca
 - ⚠️ O app fica mais pesado que a v0.2. O orçamento de 100 KB e o teste em celular de verdade servem de controle
 - ⚠️ A interface da v0.2 (`src/ui/`, `src/main.js`) é reescrita. O comportamento atual vira o critério de aceite da migração
 
-### O que muda no repositório quando esta ADR for aceita
+### O que muda no repositório durante a migração
 
 - `CLAUDE.md`: trocar "sem dependências de runtime e sem build" pelas dependências acima; trocar a regra do `ASSETS` no `sw.js` pela configuração do `vite-plugin-pwa`; trocar `npm run build:css` por `npm run build`; acrescentar a regra do `dangerouslySetInnerHTML`.
 - `docs/03-arquitetura.md`: nova estrutura de pastas e fluxo de dados.

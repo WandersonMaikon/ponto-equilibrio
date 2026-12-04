@@ -11,12 +11,13 @@ O cálculo inclui matéria-prima, gás, energia, embalagem, **o valor do seu tem
 ## Rodar
 
 ```bash
-npm test          # 37 testes (Node 20+, sem dependências)
+npm test          # 39 testes (Node 20+, sem dependências)
 npm run dev       # servidor local em http://localhost:3000
 npm run build:css # regera assets/css/app.css depois de mudar classes ou src/styles/app.css
+npm run sw:version # recalcula a versão do cache offline depois de mudar qualquer arquivo servido
 ```
 
-O service worker só funciona em `localhost` ou `https`. Ele responde primeiro do cache, então uma mudança no código aparece no **segundo** recarregamento (ou use DevTools → Application → "Update on reload").
+O service worker só funciona em `localhost` ou `https`. Ele responde primeiro do cache. Quando há versão nova, o app mostra "Nova versão disponível · Atualizar". Para desenvolver sem esse passo, use DevTools → Application → "Update on reload".
 
 Protótipo original (era só para bolo): `http://localhost:3000/prototipo/calculadora_bolo_mobile.html`.
 

@@ -18,7 +18,7 @@
 - [x] Corrigir inconsistências do protótipo (BL-05, BL-08, BL-09, BL-11, BL-12)
 - [x] Acessibilidade básica (BL-10)
 - [x] Qualquer produto: rendimento por produção e unidade de venda (BL-15, v0.3)
-- [ ] Ajustes pequenos encontrados nos testes (BL-13, BL-14)
+- [x] Ajustes pequenos encontrados nos testes (BL-13, BL-14)
 - [ ] Testar num Android e num iPhone de verdade (instalar, modo avião, compartilhar)
 - [ ] Publicar em hospedagem estática (GitHub Pages, Netlify ou Cloudflare Pages)
 - [ ] **Teste com 3 a 5 pessoas reais de pelo menos 3 áreas** (ex.: confeitaria, salgados, sabonete) e entrevistas curtas
@@ -27,7 +27,8 @@
 
 **Objetivo:** precificar vários produtos sem redigitar nada.
 
-- [ ] Migrar a interface para React + Vite + Tailwind ([ADR-0003](adr/0003-react-vite-tailwind.md), se aceita)
+- [ ] Migrar a interface para React + Vite + Tailwind ([ADR-0003](adr/0003-react-vite-tailwind.md), aceito)
+- [ ] Ícone e logo sem bolo, que representem qualquer produção (BL-17)
 - [ ] Separar Negócio, Matérias-primas e Produtos (ver [03-arquitetura.md](03-arquitetura.md#fase-2-caderno-de-produtos-separar-negócio-de-produto))
 - [ ] Biblioteca de matérias-primas: atualizou a farinha (ou a glicerina), todos os produtos atualizam
 - [ ] Primeiro uso vazio e cadastro guiado, sem produto de exemplo (BL-16)

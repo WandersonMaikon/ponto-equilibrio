@@ -7,7 +7,8 @@
   "scripts": {
     "test": "node --test",
     "dev": "npx --yes serve@14 -l 3000 .",
-    "build:css": "npx --yes tailwindcss@3.4.19 -c tailwind.config.cjs -i src/styles/app.css -o assets/css/app.css --minify"
+    "build:css": "npx --yes tailwindcss@3.4.19 -c tailwind.config.cjs -i src/styles/app.css -o assets/css/app.css --minify",
+    "sw:version": "node scripts/sw-version.js"
   },
   "engines": {
     "node": ">=20"

@@ -17,10 +17,11 @@ Tipo: 🆕 funcionalidade · 🐞 defeito/inconsistência do protótipo · ♿ a
 | BL-10 | ♿ | P2 | Rótulos acessíveis nas linhas de matéria-prima | 1 | ✅ v0.2 |
 | BL-11 | 🐞 | P3 | Ícone do toast de alerta | 1 | ✅ v0.2 |
 | BL-12 | 🆕 | P3 | Lucro negativo escondido no gráfico | 1 | ✅ v0.2 |
-| BL-13 | 🐞 | P3 | Botões do cabeçalho quebram linha no celular | 1 | |
-| BL-14 | 🔧 | P2 | Aviso de "nova versão disponível" do service worker | 1 | |
+| BL-13 | 🐞 | P3 | Botões do cabeçalho quebram linha no celular | 1 | ✅ v0.3 |
+| BL-14 | 🔧 | P2 | Aviso de "nova versão disponível" do service worker | 1 | ✅ v0.3 |
 | BL-15 | 🆕 | P1 | Qualquer produto: rendimento e unidade de venda | 1 | ✅ v0.3 |
 | BL-16 | 🆕 | P2 | Primeiro uso vazio e cadastro guiado | 2 | |
+| BL-17 | 🐞 | P3 | Ícone e logo ainda são um bolo | 2 | |
 
 ---
 
@@ -100,12 +101,12 @@ Quando o lucro é negativo, o gráfico usa `max(0, lucro)` e a soma das fatias p
 
 ### BL-13 · Botões do cabeçalho quebram linha no celular
 Em 390 px, os três botões ("Instalar app", "Restaurar padrão", "Compartilhar") quebram o texto em duas linhas.
-- [ ] Usar só ícone no "Restaurar" no celular (com `aria-label`) ou levá-lo para um menu "⋯"
+- [x] Usar só ícone no "Restaurar" no celular (com `aria-label`) ou levá-lo para um menu "⋯". Feito com só ícone: em 390 px os três botões cabem em uma linha, com 44 px de altura
 
 ### BL-14 · Aviso de "nova versão disponível"
 O service worker usa *stale-while-revalidate*: uma versão nova só aparece no **segundo** carregamento.
-- [ ] Quando um SW novo for instalado, mostrar um toast "Nova versão disponível · Atualizar"
-- [ ] Mudar `VERSION` em `sw.js` a cada publicação (ou gerar automaticamente)
+- [x] Quando um SW novo for instalado, mostrar um toast "Nova versão disponível · Atualizar". O SW novo espera; o aviso fica na tela até a pessoa agir; ao tocar, recarrega com a versão nova. O app procura versão nova ao voltar a ficar visível
+- [x] `VERSION` gerada pelo conteúdo dos arquivos (`npm run sw:version`); o teste falha se ela não corresponder
 
 ### BL-15 · Qualquer produto: rendimento e unidade de venda
 **Como** quem produz qualquer coisa a partir de matéria-prima (50 brigadeiros, 12 sabonetes, 2 centos de coxinha), **quero** lançar a produção inteira e ver o preço na unidade em que vendo.
@@ -126,3 +127,8 @@ O service worker usa *stale-while-revalidate*: uma versão nova só aparece no *
 - [ ] Enquanto faltar dado obrigatório, o app mostra o que falta em vez de um preço incompleto (RF-16, RN-15)
 - [ ] O app não sugere produtos, matérias-primas, quantidades nem preços (sem IA, sem modelos prontos)
 - [ ] Meta no teste com pessoas reais: primeiro preço com os próprios dados em < 3 minutos
+
+### BL-17 · Ícone e logo ainda são um bolo
+O logo do cabeçalho e o ícone do app (`assets/icons/`) desenham um bolo, mas o app serve para qualquer produto ([visão](01-visao-produto.md)).
+- [ ] Novo símbolo neutro, ligado a preço ou equilíbrio (ex.: balança)
+- [ ] Gerar de novo os PNGs (32, 180, 192, 512 e *maskable*) e trocar o SVG do cabeçalho

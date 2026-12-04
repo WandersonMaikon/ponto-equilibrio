@@ -1,6 +1,6 @@
 # 07 · Requisitos
 
-- **Status:** rascunho para validação
+- **Status:** aprovado em 2026-12-03 (questões da seção 11 decididas)
 - **Data:** 2026-12-03
 
 Este documento junta, num lugar só, **o que o sistema deve fazer**, o que já existe na v0.3, o que falta e o que ainda precisa ser decidido. Ele é a base para o [backlog](06-backlog.md). A visão está em [01-visao-produto.md](01-visao-produto.md) e as fórmulas em [02-regras-de-negocio.md](02-regras-de-negocio.md).
@@ -132,14 +132,14 @@ A incluir em [02-regras-de-negocio.md](02-regras-de-negocio.md) depois de aprova
 | Visão: "tipos de produto como ponto de partida" e "padrões que ensinam" | Sai o modelo pronto por tipo de produto. A orientação vem de exemplos e dicas em cada campo |
 | BL-16: modelos por tipo de produto | Vira "primeiro uso vazio e cadastro guiado" |
 | App abre com um bolo de exemplo preenchido | Abre vazio (RF-14). O bolo continua só como caso de ouro dos testes |
-| Campos do negócio vêm preenchidos (botijão R$ 117, tarifa R$ 0,95) | Campos vazios, com o valor de referência na dica (RF-03, ver Q1) |
+| Campos do negócio vêm preenchidos (botijão R$ 117, tarifa R$ 0,95) | Campos vazios, com o valor de referência na dica (RF-03, decidido em Q1) |
 | ADR-0001 e ADR-0002 | Continuam valendo: sem servidor e sem dados saindo do aparelho |
 
 ## 9. O que será necessário
 
 ### Decisões e documentos
-- [ ] Responder às questões da seção 11
-- [ ] Decidir o ADR-0003 (React), que vem antes do caderno de produtos
+- [x] Responder às questões da seção 11
+- [x] Decidir o ADR-0003 (React): aceito, começa depois de publicar a v0.3
 - [ ] Incluir RN-13 a RN-15 nas regras de negócio
 - [ ] ADR para o ponto de equilíbrio do mix de produtos (antes da fase 3)
 
@@ -170,18 +170,19 @@ A incluir em [02-regras-de-negocio.md](02-regras-de-negocio.md) depois de aprova
 | Trocar de celular ou limpar o navegador apaga tudo | Perda de dados | Backup (RF-24), lembrete periódico, pedir armazenamento persistente |
 | Escopo grande ao mesmo tempo (React + caderno) | Atraso e nada publicado | Publicar a v0.3 antes e fatiar na ordem da seção 12 |
 
-## 11. Questões em aberto
+## 11. Decisões tomadas (2026-12-03)
 
-| # | Pergunta | Opções | Recomendação |
-|---|---|---|---|
-| Q1 | Os dados do negócio (preço do botijão, tarifa, consumo do forno) começam vazios ou com valor de referência preenchido? | vazios com dica · preenchidos, editáveis | Vazios com dica, para valer a regra "sempre pela pessoa" |
-| Q2 | Publicar a v0.3 antes do caderno de produtos? | sim · esperar | Sim: o teste com pessoas reais orienta o caderno |
-| Q3 | Quantos produtos e matérias-primas uma pessoa costuma ter? | a descobrir no teste | Projetar para até 50 produtos e 200 matérias-primas (RNF-04) |
+| # | Pergunta | Decisão |
+|---|---|---|
+| Q1 | Os dados do negócio (preço do botijão, tarifa, consumo do forno) começam vazios ou com valor de referência preenchido? | **Vazios**, com o valor de referência só na dica. Entra no cadastro guiado da fase 2 (BL-16); a v0.3 continua como está |
+| Q2 | Publicar a v0.3 antes do caderno de produtos? | **Sim.** BL-13 e BL-14 feitos; faltam o teste em celular e a publicação |
+| Q3 | Quantos produtos e matérias-primas uma pessoa costuma ter? | Projetar para **até 50 produtos e 200 matérias-primas** (RNF-04); confirmar no teste com pessoas reais |
+| — | ADR-0003 (React + Vite + Tailwind) | **Aceito.** A migração começa depois de publicar a v0.3 |
 
 ## 12. Ordem sugerida
 
-1. **Fechar a fase 1 e publicar a v0.3** (BL-13, BL-14, teste em celular). No teste com pessoas reais, observar como elas cadastram e onde travam.
-2. **Decidir as questões em aberto** e o ADR-0003.
+1. **Fechar a fase 1 e publicar a v0.3** (BL-13 ✅, BL-14 ✅, teste em celular). No teste com pessoas reais, observar como elas cadastram e onde travam.
+2. ~~Decidir as questões em aberto e o ADR-0003.~~ Feito em 2026-12-03.
 3. **Migrar para React** (ADR-0003).
 4. **Caderno de produtos:** negócio, matérias-primas, produtos, conversão de unidades, primeiro uso guiado, backup e migração da v0.3.
 5. **Fase 3:** mix de produtos, capacidade de horas, simulador.
