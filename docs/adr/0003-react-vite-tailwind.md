@@ -75,7 +75,7 @@ O público usa celular, às vezes com internet ruim. O JavaScript da primeira ca
 
 1. Publicar a v0.2 como está, para ter uma versão no ar durante a migração.
 2. Criar a base com Vite e React na raiz, mantendo `src/core/`, `src/state/` e `tests/` como estão.
-3. Reescrever a tela atual em componentes, com o mesmo visual e o mesmo comportamento da v0.2. O caso de ouro (R$ 38,82 · 21 unidades/mês) precisa aparecer igual. Aproveitar para trocar os nomes que ainda vêm da v0.2 (`ingredients.js`, `#ingredients-list`).
+3. Reescrever a tela atual em componentes, com o mesmo comportamento da v0.2. *(Revisto em 2026-12-04: a migração já entregou o painel do caderno de produtos, com visual novo, claro e neutro, computador primeiro; o protótipo ficou só como fonte da proposta.)* O caso de ouro (R$ 38,82 · 21 unidades/mês) precisa aparecer igual. Aproveitar para trocar os nomes que ainda vêm da v0.2 (`ingredients.js`, `#ingredients-list`).
 4. Ligar o PWA com o aviso de nova versão e conferir o modo offline e a instalação num Android e num iPhone.
 5. Conferir o orçamento de peso e publicar no mesmo endereço da v0.2.
 6. Só então começar as funcionalidades da fase 2.

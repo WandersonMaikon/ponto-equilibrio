@@ -169,7 +169,19 @@ Os testes também conferem um caso com rendimento maior que 1 (brigadeiro, 50 un
 
 > O HTML do protótipo traz "12 bolos" e "R$ 3.805,00" escritos como texto inicial. Esses valores estão **desatualizados** (BL-09, corrigido: o app novo começa com "—" e o JS preenche).
 
+## Caderno de produtos (v0.4)
+
+Com vários produtos, os dados do **negócio** (ganho mensal, horas, custos fixos, botijão, tarifa) e as **matérias-primas** (preço e tamanho do pacote) ficam num cadastro só e valem para todos os produtos. `src/core/catalog.js` monta, para cada produto, a mesma entrada de `calculatePricing`; as fórmulas RN-00 a RN-12 não mudam. O caso de ouro montado pelo caderno dá o mesmo R$ 38,82 · 21 por mês (`tests/catalog.test.js`).
+
+- **Unidades (RF-05):** o pacote pode estar em g, kg, ml, L, un ou dúzia, e o uso em qualquer unidade da mesma base (kg e g; L e ml; dúzia e un). A conta é feita na unidade base. Unidade incompatível (pacote em kg, uso em un) é apontada como pendência e o item conta 0.
+- **RN-13 · Sem matéria-prima repetida:** não pode haver duas com o mesmo nome (sem diferença de maiúsculas e espaços) na mesma unidade base. "Farinha" em kg e "Farinha" em un são diferentes.
+- **RN-14 · Excluir matéria-prima em uso:** pede confirmação e lista os produtos afetados. Ao confirmar, ela sai do cadastro e da composição desses produtos (dá para desfazer logo em seguida).
+- **RN-15 · Campo vazio não é zero:** campo obrigatório vazio não entra como 0; o app lista o que falta e só mostra o preço quando a lista está vazia. Zero digitado é resposta válida. São obrigatórios: ganho mensal, horas por mês (≥ 1), custos fixos (pode ser 0), nome, rendimento (> 0), pelo menos uma matéria-prima com preço, tamanho e quantidade usada, tempo de trabalho, volume mensal (≥ 1). Só quando usados: tempo e consumo/potência do forno ou fogão, preço do botijão (gás), tarifa (forno elétrico ou aparelhos). Opcionais (vazio = 0): aparelhos, embalagem.
+- **Padrões do negócio:** margem e taxa de um produto novo partem dos padrões do negócio (30% e 0%); depois, cada produto tem a sua.
+
 ## Valores padrão e limites
+
+> Desde a v0.4 o app começa vazio (RF-14, decisão Q1): estes valores são o caso de ouro dos testes (`DEFAULT_INPUT`) e as referências que aparecem nas dicas. Só margem (30%) e taxa (0%) vêm preenchidas, como padrão do negócio.
 
 | Campo | Padrão | Mín. | Máx. |
 |---|---|---|---|

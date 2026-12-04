@@ -61,7 +61,7 @@ Estes perfis orientam as decisões até os testes com pessoas reais (ver [05-roa
 
 1. **Um modelo de cálculo para qualquer produto.** Nada no cálculo é específico de bolo, de comida ou de artesanato.
 2. **Custos que não se aplicam ficam fora do caminho.** Quem faz crochê não usa forno. Cada custo de produção (gás, energia, equipamento) é opcional e só aparece quando faz sentido.
-3. **Celular primeiro.** Cada tela é pensada para uma mão e um polegar. Áreas de toque de pelo menos 44 px e campos de 16 px (para o iPhone não dar zoom).
+3. **Computador primeiro, adapta no celular.** O caderno de produtos é um painel: cadastrar dezenas de matérias-primas e comparar produtos rende mais numa tela grande. No celular o mesmo painel se adapta (menu em gaveta, listas em cartões) para consultar e ajustar com uma mão: áreas de toque de pelo menos 44 px e campos de 16 px (para o iPhone não dar zoom). *(Mudou em 2026-12-04, na migração para o painel; até a v0.3 era "celular primeiro".)*
 4. **Funciona sem internet.** Cozinha, ateliê e feira nem sempre têm sinal bom. Nenhuma função essencial depende de rede.
 5. **Resposta imediata.** Cada número digitado atualiza o preço na hora. Não existe botão "Calcular".
 6. **A pessoa informa, o app orienta.** Todos os dados (negócio, matérias-primas, produtos) são cadastrados pela própria pessoa. O app não sugere valores, não usa IA e não traz modelos prontos: cada campo tem um exemplo e uma dica com valor de referência, e cada fórmula aparece explicada. A pessoa aprende a precificar usando o app.

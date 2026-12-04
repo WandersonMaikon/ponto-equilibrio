@@ -35,3 +35,21 @@ export function formatUnits(count, unitKey) {
   const text = n.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
   return `${text} ${n === 1 ? unit.singular : unit.plural}`;
 }
+
+/**
+ * Lê um número digitado do jeito brasileiro ("5,50", "1.234,5") ou com ponto ("5.5").
+ * Vazio vira null; texto inválido ou negativo vira NaN.
+ */
+export function parseDecimal(text) {
+  let t = String(text ?? '').trim().replace(/\s/g, '');
+  if (!t) return null;
+  if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.');
+  if (!/^\d*\.?\d*$/.test(t) || t === '.') return NaN;
+  return Number(t);
+}
+
+/** Número para um campo editável: sem separador de milhar, vírgula decimal. */
+export function formatInputNumber(value) {
+  if (value === null || value === undefined || !Number.isFinite(Number(value))) return '';
+  return Number(value).toLocaleString('pt-BR', { useGrouping: false, maximumFractionDigits: 4 });
+}

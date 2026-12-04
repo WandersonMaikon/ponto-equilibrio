@@ -1,94 +1,105 @@
 # 04 · Design System
 
-Extraído do protótipo. Base: Tailwind 3 (paleta `stone` + `amber`).
+Painel administrativo claro e neutro (v0.4). Pensado primeiro para o computador; no celular ele se adapta. O protótipo serviu só para extrair a proposta: o visual é outro.
+
+Tudo vive em `src/app/styles.css` (tokens no `@theme` do Tailwind 4 e componentes base) e em `src/app/components/ui.jsx`.
+
+## Princípios
+
+1. **Neutro e calmo.** Fundo cinza muito claro, cartões brancos, bordas finas. Cor só onde informa.
+2. **Uma cor de destaque.** Índigo (`accent`) para a ação principal, o item ativo do menu e o foco. Nada mais é colorido por enfeite.
+3. **Números são o conteúdo.** Algarismos tabulares (`.tabular`), preço grande, rótulos pequenos e cinza.
+4. **O painel conta o que falta.** Campo vazio não vira zero: em vez de um preço errado, a lista do que falta, com atalho para cada campo.
 
 ## Tipografia
 
-| Uso | Fonte | Peso |
-|---|---|---|
-| Títulos, preços, números de destaque | **Plus Jakarta Sans** (`font-display`) | 700–800 |
-| Texto, rótulos, campos | **Inter** | 400–600 |
+Uma família só: **Inter** variável (OFL), servida pelo próprio app.
 
-Fallback: `-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif`.
-⚠️ As fontes vêm do Google Fonts. Para ficar 100% offline, elas devem ser **servidas localmente** e entrar no cache do service worker.
-
-| Token | Tamanho |
+| Uso | Tamanho / peso |
 |---|---|
-| Preço principal | `text-4xl` / `sm:text-5xl` |
-| Título de seção | `text-base` bold |
-| Rótulo de campo | `text-xs` medium |
-| Dica de fórmula | `text-[11px]` |
-| Campo no celular | **16 px fixo** (evita zoom no iOS) |
+| Título da página | `text-2xl` semibold, `tracking-tight` |
+| Título de cartão | 15 px semibold |
+| Texto, campos | 14 px (`text-sm`); **16 px em tela de toque** |
+| Rótulo de campo | 13 px medium, `zinc-700` |
+| Dica | 12 px, `zinc-500` |
+| Preço sugerido | `text-4xl` semibold |
 
 ## Cores
 
-### Base
-
 | Papel | Token | Hex |
 |---|---|---|
-| Fundo da página | `stone-50` | `#fafaf9` |
-| Superfície (cards) | `white` | `#ffffff` |
-| Borda | `stone-200` | `#e7e5e4` |
-| Texto principal | `stone-800` / `stone-900` | `#292524` / `#1c1917` |
-| Texto secundário | `stone-500` | `#78716c` |
-| **Primária (ação)** | `amber-600` | `#d97706` |
-| Primária hover | `amber-700` | `#b45309` |
-| Card de resultado | gradiente `stone-900 → stone-800` | |
-| Sucesso / lucro | `emerald-400/700` | `#34d399` / `#047857` |
-| Alerta | `rose-50/600/700` | |
+| Fundo da página | `zinc-50` | `#fafafa` |
+| Superfície (cartões, barra lateral) | `white` | `#ffffff` |
+| Borda | `zinc-200` (campos: `zinc-300`) | `#e4e4e7` |
+| Texto principal | `zinc-900` | `#18181b` |
+| Texto secundário | `zinc-500` / `zinc-600` | |
+| **Destaque** | `accent-600` (hover `accent-700`, fundo `accent-50`) | `#4f46e5` |
+| Sucesso (selo "Completo") | `emerald-50/700` | |
+| Atenção (falta dado) | `amber-50/600/800` | |
+| Erro, prejuízo, excluir | `red-50/600/700` | |
 
-### Categorias de custo (seções e gráfico)
+Estado nunca é só cor: os selos têm ícone e texto.
 
-A cor é **fixa por categoria** em toda a interface: seção, selo de subtotal e fatia do gráfico.
+### Composição do preço (gráfico)
 
-| Categoria | Cor do gráfico | Seção |
+Barra segmentada fina (8 px, pontas arredondadas, 2 px de espaço entre partes) + tabela com nome, R$ e %. A cor segue a parte, em ordem fixa; a paleta é categórica e foi validada (separação para daltonismo ΔE ≥ 11,8 entre vizinhas). Como quatro cores ficam abaixo de 3:1 sobre o branco, os valores aparecem sempre em texto na tabela ao lado.
+
+| Parte | Token | Hex |
 |---|---|---|
-| Matéria-prima | `#f59e0b` amber | 1 |
-| Gás e Energia | `#f97316` orange (energia: sky `#0ea5e9`) | 2 |
-| Embalagem | `#06b6d4` cyan | 3 |
-| Mão de Obra | `#6366f1` indigo | 3 |
-| Custos Fixos | `#a855f7` purple | 3 |
-| Taxas de Venda | `#f43f5e` rose | 4 |
-| Lucro Líquido | `#10b981` emerald | 4 |
+| Matéria-prima | `series-1` | `#257de0` |
+| Gás e energia | `series-2` | `#f47230` |
+| Embalagem | `series-3` | `#00b894` |
+| Seu trabalho | `series-4` | `#f2a600` |
+| Custos fixos | `series-5` | `#ee7fac` |
+| Taxas de venda | `series-6` | `#008a17` |
+| Lucro | `series-7` | `#6a4ce2` |
 
-## Forma e espaçamento
+## Forma e espaço
 
 | Token | Uso |
 |---|---|
-| `rounded-xl` (12 px) | campos e botões |
-| `rounded-2xl` (16 px) | cards de seção, sub-blocos |
-| `rounded-3xl` (24 px) | card de resultado e de composição |
-| `shadow-sm` | cards claros |
-| `shadow-xl` | card de resultado |
-| Espaço entre seções | `space-y-6` (24 px) |
-| Padding de card | `p-5` (20 px) no desktop, 12–16 px no celular |
+| `rounded-lg` (8 px) | campos, botões, itens de menu |
+| `rounded-xl` (12 px) | cartões |
+| `shadow-xs` | campos e botões; cartões só com borda |
+| Padding de cartão | `p-5` (20 px) |
+| Espaço entre cartões | `gap-6` / `space-y-6` (24 px) |
+| Largura máxima do conteúdo | 1200 px |
 
-## Pontos de quebra
+## Layout e pontos de quebra
 
 | Faixa | Layout |
 |---|---|
-| < 360 px | métricas 2+1, barra mobile só com o preço |
-| < 640 px (celular) | cabeçalho rola junto, matérias-primas em 2 colunas, campos de 44 px de altura |
-| < 1024 px | resultado no fim da página + **barra de preço fixa** no rodapé |
-| ≥ 1024 px | 2 colunas (7/5); resultado fixo (`sticky`) à direita |
+| ≥ 1024 px (`lg`) | barra lateral fixa de 248 px; ficha do produto em 2 colunas, resultado fixo (`sticky`) à direita (340–380 px) |
+| < 1024 px | barra superior com botão de menu; menu em gaveta à esquerda; resultado do produto vem **antes** do formulário |
+| < 768 px (`md`) | tabelas de produtos e matérias-primas viram lista em cartões |
+| < 640 px (`sm`) | composição do produto: nome em cima, quantidade · unidade · custo embaixo |
+| Ponteiro grosso (toque) | botões e campos com ≥ 44 px, campos com 16 px, `safe-area-inset` no topo e no rodapé |
 
-## Componentes
+## Componentes (`src/app/components/ui.jsx`)
 
 | Componente | Descrição |
 |---|---|
-| **Card de seção** | cabeçalho com número (1–4) num quadrado colorido, título, subtítulo e **selo de subtotal** à direita; fundo do cabeçalho em gradiente leve com a cor da categoria |
-| **Sub-bloco** | `bg-stone-50/80`, borda, título com bolinha colorida, valor em selo, **dica de fórmula** embaixo |
-| **Linha de matéria-prima** | nome, preço do pacote, qtd + unidade (g/ml/un), qtd usada, custo e lixeira; vira um mini-formulário no celular |
-| **Campo + slider** | número editável sincronizado com um `range`; polegar âmbar |
-| **Atalhos (chips)** | botões de pílula; o selecionado fica âmbar cheio |
-| **Card de preço** | escuro, preço grande, *toggle* de arredondamento, 3 métricas (Custo · Lucro · Ponto de equilíbrio), explicação do ponto de equilíbrio |
-| **Rosca de composição** | SVG puro, 7 fatias, preço no centro, legenda com R$ e % |
-| **Barra mobile** | fixa no rodapé com preço e lucro e o botão "Ver detalhes"; some quando o card de preço está visível |
-| **Toast** | aviso escuro no rodapé, ícone verde (sucesso) ou âmbar (alerta), some em 3 s |
+| `Button` / `LinkButton` | variantes `primary`, `secondary`, `ghost`, `danger`; `iconOnly` com `aria-label` (vira dica ao passar o mouse) |
+| `Field` | rótulo + campo + dica ou erro; aceita `id` fixo (`f-<campo>`) para a lista do que falta levar o foco até ele |
+| `NumberInput` | texto com teclado numérico; aceita "5,50" e "1.234,5"; vazio = `null`; prefixo (R$) e sufixo (%, min, W) |
+| `Select`, `TextInput`, `Segmented` | controles básicos; `Segmented` é um grupo de rádio |
+| `Card` | cartão com cabeçalho opcional (título, descrição, ações) |
+| `Badge` | selo com ícone: neutro, sucesso, atenção, erro, destaque |
+| `PageHeader` | voltar, título (recebe o foco ao trocar de página), descrição e ações |
+| `EmptyState` | ícone, título, texto e ação para listas vazias |
+| `Dialog` | `<dialog>` nativo (prende o foco, fecha com Esc e clique fora): gaveta lateral, gaveta de menu ou janela; o campo com `data-autofocus` recebe o foco |
+| `Confirm` | janela de confirmação para ações que mudam outros dados |
+| Avisos | barra escura no rodapé, com ação ("Desfazer", "Atualizar"); some em 6 s |
+| `ResultPanel` | preço, custo/lucro/margem, alerta de prejuízo, composição, ponto de equilíbrio, projeção e "Copiar ficha"; ou a lista do que falta |
 
-## Regras de acessibilidade
+## Texto
 
-- Toda área de toque tem **pelo menos 44 × 44 px** no celular.
-- Todo `input` tem um `label` associado. As linhas de matéria-prima geradas por JS usam `aria-label` (BL-10).
-- Cor nunca é a única informação: cada fatia tem texto na legenda.
-- Respeitar `env(safe-area-inset-*)` (iPhone com entalhe), como o protótipo já faz.
+- Fala com a pessoa ("você"), frases curtas, sem jargão contábil. Exemplos variados de produção (bolo, sabonete, vela), nunca só cozinha.
+- Valor de referência aparece só como dica ("Costuma ficar perto de R$ 0,95"), nunca preenchido no campo.
+
+## Acessibilidade
+
+- Todo campo tem rótulo; controles só com ícone têm `aria-label`.
+- Foco visível (contorno índigo de 2 px); ao trocar de página o foco vai para o título; link "Pular para o conteúdo".
+- Gráfico com nome acessível e tabela com os valores; cor nunca é a única informação.
+- Animações só com `prefers-reduced-motion: no-preference`.

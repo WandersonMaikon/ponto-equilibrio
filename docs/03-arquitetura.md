@@ -1,107 +1,113 @@
 # 03 · Arquitetura
 
-## Estrutura (v0.3)
+## Estrutura (v0.4, painel React)
 
-Decisões registradas em [`adr/`](adr/). O protótipo em `prototipo/` continua congelado, como referência visual e funcional.
+Decisões registradas em [`adr/`](adr/). O protótipo em `prototipo/` continua congelado, como referência de proposta; a cara do painel é nova.
 
 ```
-index.html                 ← página do app (marcação vinda do protótipo, sem JS embutido)
-manifest.webmanifest       ← PWA: nome, ícones, cor do tema
-sw.js                      ← service worker: stale-while-revalidate; versão nova espera a pessoa tocar em "Atualizar" (BL-14)
-scripts/sw-version.js      ← calcula a VERSION do sw.js pelo conteúdo dos arquivos (`npm run sw:version`)
-tailwind.config.cjs        ← só gera CSS
-assets/
-  css/app.css              ← GERADO por `npm run build:css` (não editar à mão)
-  fonts/                   ← Inter e Plus Jakarta Sans variáveis, subconjunto latin (OFL)
-  icons/                   ← icon.svg (fonte) + PNGs 32/180/192/512 + maskable
+index.html                 ← entrada do Vite (o build acrescenta CSP, manifest e assets)
+vite.config.js             ← React, Tailwind 4, PWA (registerType: 'prompt'), CSP só no build, base './'
+public/icons/              ← ícones do app (copiados como estão)
 src/
-  styles/app.css           ← FONTE do CSS: @font-face, componentes, regras de celular
-  core/                    ← regras de negócio PURAS (sem DOM), testadas
-    pricing.js             ← motor de cálculo, DEFAULT_INPUT, LIMITS
-    format.js              ← formatBRL, formatPct, pluralize
+  core/                    ← regras de negócio PURAS (sem React, sem DOM), testadas
+    pricing.js             ← motor de cálculo (RN-00..RN-12), DEFAULT_INPUT = caso de ouro
+    units.js               ← unidades g/kg/ml/L/un/dúzia e conversão para a base
+    catalog.js             ← caderno → entrada do motor; o que falta (RN-15); RN-13/14; resumos
+    format.js              ← formatBRL, formatPct, parseDecimal (vírgula), formatInputNumber
     summary.js             ← texto da ficha para compartilhar
   state/
-    storage.js             ← load/save/migrate com schemaVersion (storage injetável)
-  ui/
-    dom.js                 ← $, escapeHtml, debounce, getPath/setPath
-    ingredients.js         ← lista de matérias-primas (delegação de eventos; o nome do arquivo é da v0.2)
-    results.js             ← card de preço, subtotais, rosca, projeção, barra mobile
-    share.js               ← Web Share no celular, clipboard no resto
-    toast.js               ← avisos com ação "Desfazer"
-  main.js                  ← liga tudo
-tests/                     ← pricing, storage, summary, sw (node:test)
+    storage.js             ← load/save/migrate v1→v2→v3, saneamento, backup (storage injetável)
+    reducer.js             ← ações do caderno (puro: id e horário vêm na ação)
+  app/                     ← interface React
+    main.jsx, App.jsx      ← provedores e troca de página
+    router.js              ← rotas com # (#/, #/produtos, #/produtos/:id, #/materias-primas, #/negocio)
+    store.jsx              ← contexto + useReducer; salva com espera de 300 ms e ao sair da página; avisos e "Desfazer"
+    pricing.js             ← usePricedProducts (chama o core), useCreateProduct
+    styles.css             ← Tailwind 4, tokens e componentes base
+    fonts/                 ← Inter variável (OFL), empacotada pelo Vite
+    components/            ← ui.jsx (Button, Field, NumberInput, Dialog…), Layout, MaterialDialog, ResultPanel, UpdatePrompt
+    pages/                 ← Home, Products, ProductEditor, Materials, Business
+tests/                     ← pricing, catalog (com units e format), storage, reducer, summary, router
 ```
 
 ### Fluxo de dados (mão única)
 
 ```
- campo com data-bind="oven.minutes" ─▶ setPath(state, …) ─▶ update()
-                                                              │
-                          ┌───────────────────────────────────┤
-                          ▼                                   ▼
-          calculatePricing(state) ─▶ renderResults()   save(localStorage)  (debounce 300 ms)
+ campo ─▶ dispatch({ type: 'product/update', … }) ─▶ reduce(state) ─▶ novo estado
+                                                                       │
+                  ┌────────────────────────────────────────────────────┤
+                  ▼                                                    ▼
+   priceProduct(business, product, materials)              save(localStorage)  (espera 300 ms;
+   = productIssues + calculatePricing                         e na hora ao esconder ou fechar a aba)
+                  │
+                  ▼
+   ResultPanel: preço, composição, equilíbrio, projeção   ou   lista do que falta
 ```
 
-- Campos simples são ligados ao estado pelo atributo `data-bind` (caminho no objeto). Os pares campo/slider com o mesmo `data-bind` se sincronizam sozinhos.
-- A lista de matérias-primas só é recriada quando muda de estrutura (adicionar, remover, restaurar). Ao digitar, só a linha é atualizada e o foco não se perde.
+- **O `core` não conhece React nem o DOM.** Recebe objetos e devolve objetos; por isso é testado no Node.
+- **A UI não faz conta.** Lê o resultado do core e formata. Somas e médias para a tela também ficam no core (`catalogSummary`, `referencePrice`, `hourlyRate`).
+- **O estado é um objeto serializável**: salvar, restaurar, desfazer e fazer backup é só JSON.
+- **Desfazer** guarda o estado anterior e o devolve com a ação `replace`.
 
-- **O `core` não conhece o DOM.** Recebe um objeto e devolve um objeto. Por isso é testável no Node.
-- **A UI não faz conta.** Ela só lê o resultado de `calculatePricing` e formata.
-- **O estado é um objeto serializável** (o mesmo formato de `DEFAULT_INPUT`), então salvar, restaurar e exportar é só JSON.
+## Modelo de dados (schema v3, caderno)
 
-## Modelo de dados
-
-### MVP (um produto)
-
-O formato é o de `DEFAULT_INPUT` em `pricing.js`, com um campo de versão:
-
-Chave no `localStorage`: `pe:v1:recipe`.
+Chave no `localStorage`: `pe:v1:recipe` (mantida desde a v0.1 para não perder dados).
 
 ```jsonc
 {
-  "schemaVersion": 2,
-  "productName": "Bolo de Laranja…",
-  "yield": { "qty": 1, "unit": "un" },          // rendimento de uma produção, em unidades de venda (RN-00)
-  "materials": [{ "id": 1, "name": "…", "packPrice": 6, "packQty": 1000, "usedQty": 450, "unit": "g" }],
-  "heating": { "type": "gas", "minutes": 50, "gasCylinderPrice": 117, "gasConsumptionKgH": 0.15, "electricWatts": 2000 },  // type: gas | electric | none
-  "energy": { "tariffKwh": 0.95, "applianceWatts": 600, "applianceMinutes": 6 },
-  "packaging": 2.5,
-  "labor": { "monthlySalary": 2640, "monthlyHours": 120, "activeMinutes": 30 },
-  "fixed": { "monthlyFixedCosts": 300, "monthlyVolume": 100 },
-  "marginPct": 30, "salesFeePct": 0, "roundUp": false
+  "schemaVersion": 3,
+  "business": {                      // vale para todos os produtos
+    "monthlySalary": 2640, "monthlyHours": 120, "monthlyFixedCosts": 300,
+    "gasCylinderPrice": 117, "tariffKwh": 0.95,
+    "defaultMarginPct": 30, "defaultSalesFeePct": 0
+  },
+  "materials": [                     // cadastro único: o preço muda aqui e vale em todo produto
+    { "id": "m1", "name": "Farinha de trigo", "packPrice": 5.5, "packQty": 1, "packUnit": "kg", "updatedAt": "…" }
+  ],
+  "products": [
+    {
+      "id": "p1", "name": "Bolo de laranja",
+      "yield": { "qty": 1, "unit": "un" },                     // rendimento (RN-00)
+      "items": [{ "materialId": "m1", "qty": 240, "unit": "g" }],  // unidade compatível com o pacote
+      "heating": { "type": "gas", "minutes": 50, "gasConsumptionKgH": 0.15, "electricWatts": null },
+      "appliances": { "watts": 600, "minutes": 6 },
+      "laborMinutes": 30, "packaging": 2.5,
+      "marginPct": 30, "salesFeePct": 0, "roundUp": false, "monthlyVolume": 100,
+      "createdAt": "…", "updatedAt": "…"
+    }
+  ]
 }
 ```
 
-A v1 (modelo de bolo: `recipeName`, `ingredients`, `oven.cakesPerBatch`) é migrada para a v2 por `migrateV1toV2` em `src/state/storage.js`, sem mudar o preço salvo.
+- Campo numérico não preenchido é `null`, nunca `0` (RN-15). Zero é resposta válida.
+- `buildPricingInput` converte o caderno para o formato de `DEFAULT_INPUT` (unidades para a base, campos vazios como 0) e `calculatePricing` faz a conta de sempre. `productIssues` lista o que falta; o painel só mostra o preço quando a lista está vazia.
+- **Migração:** v1 (bolo, v0.2) → v2 (um produto, v0.3) → v3. A v3 tira os dados do negócio do produto, cria uma matéria-prima por ingrediente e um produto `p1` que aponta para elas. O preço salvo não muda (testado).
+- **Saneamento:** chave desconhecida sai; número inválido ou negativo vira `null`; margem ≤ 80% e taxa ≤ 50%; item que aponta para matéria-prima inexistente sai; id repetido ganha id novo.
+- **Backup:** `exportBackup` gera o JSON com `app: 'ponto-equilibrio'`; `parseBackup` só aceita arquivo com `schemaVersion` 1, 2 ou 3 e passa pela migração.
 
-### Fase 2 (caderno de produtos): separar **negócio** de **produto**
+> ⚠️ Com vários produtos, cada um ainda rateia **todos** os custos fixos pelo seu próprio volume mensal (RN-06), e o ponto de equilíbrio é por produto (RN-10). Ratear pelo mix de produtos muda essas regras e pede uma ADR própria (fase 3).
 
-Hoje cada produto repete dados que são do negócio inteiro. Na fase 2 a separação fica assim:
+## Hospedagem
 
-| Entidade | Campos | Por quê |
-|---|---|---|
-| **Negócio** (1) | preço do botijão, tarifa kWh, ganho mensal, horas/mês, custos fixos, volume total | mudam junto para todos os produtos |
-| **Matéria-prima** (N) | nome, preço do pacote, qtd do pacote, unidade | o preço da farinha (ou da glicerina) é atualizado **uma vez** e vale para todos os produtos |
-| **Produto** (N) | nome, itens (matéria-prima + qtd usada na produção), forno ou fogão (tipo, min), aparelhos (W, min), tempo ativo, rendimento e unidade de venda, embalagem, margem, taxa | o que muda de um produto para outro |
-
-> ⚠️ Com vários produtos, o **rateio de custos fixos e o ponto de equilíbrio passam a ser do mix de produtos**, não de um produto só. Isso muda o RN-06 e o RN-10 e pede uma ADR própria antes da fase 3.
+GitHub Pages. O app é estático, com `base: './'` e rotas com `#`, então funciona em qualquer subpasta. A partir da v0.4 o Pages publica o `dist/` gerado por um GitHub Actions (o `main` deixa de ser servido direto da raiz).
 
 ## Requisitos não funcionais
 
-| Requisito | Alvo |
-|---|---|
-| Offline | 100% das funções do MVP sem rede depois da 1ª visita |
-| Desempenho | recálculo < 16 ms; LCP < 2 s em 4G lento |
-| Tamanho | página + JS + CSS < 150 KB (sem fontes) |
-| Acessibilidade | WCAG 2.1 AA: rótulos em todos os campos, contraste, foco visível |
-| Navegadores | Chrome Android e Safari iOS das 2 últimas versões principais |
-| Privacidade | nenhum dado sai do aparelho no MVP |
+| Requisito | Alvo | Situação (v0.4) |
+|---|---|---|
+| Offline | 100% das funções depois da 1ª visita | service worker do vite-plugin-pwa com precache de tudo |
+| Desempenho | recálculo < 16 ms; LCP < 2 s em 4G lento | recálculo com `useMemo` por produto |
+| Tamanho | JS inicial ≤ 100 KB gzip | ~93 KB (React ~60 KB + app) |
+| Acessibilidade | WCAG 2.1 AA: rótulos, contraste, foco visível | rótulo em todo campo, `<dialog>` nativo, foco no título ao trocar de página |
+| Navegadores | Chrome, Edge, Safari e Firefox recentes; Chrome Android e Safari iOS | |
+| Privacidade | nenhum dado sai do aparelho | CSP `default-src 'self'`, sem chamadas externas |
 
 ## Testes
 
-- `npm test`: 39 testes com node:test, sem dependências.
-  - `pricing`: fórmulas e caso de referência
-  - `storage`: salvar e carregar, JSON corrompido, migração (inclusive v1 → v2 sem mudar o preço), saneamento
-  - `summary`: texto compartilhado
-  - `sw`: todo módulo, fonte e ícone está no cache offline; a `VERSION` corresponde ao conteúdo; a versão nova espera a pessoa
-- A UI foi verificada no Chrome (desktop e 390 px). Teste automatizado de UI (Playwright) fica para quando a UI crescer.
+- `npm test`: 54 testes com node:test, sem dependências.
+  - `pricing`: fórmulas e caso de ouro
+  - `catalog`: caso de ouro montado pelo caderno, conversão de unidades, o que falta (RN-15), RN-13/14, número com vírgula, resumos
+  - `storage`: caderno vazio, salvar e carregar, migração v1 e v2 → v3 com o mesmo preço, saneamento, backup
+  - `reducer`: excluir matéria-prima tira dos produtos, duplicar, atualizar
+  - `summary`, `router`
+- A UI foi verificada no Chrome com o build de produção (desktop e 390 px): migração da v0.3, campo vazio, cadastro pela ficha, exclusão com "Desfazer", atalho do que falta. Teste automatizado de UI (Playwright) é o próximo passo de qualidade.

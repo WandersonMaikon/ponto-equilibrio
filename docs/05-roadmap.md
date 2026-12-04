@@ -23,18 +23,20 @@
 - [x] Publicar em hospedagem estática: GitHub Pages, https://wandersonmaikon.github.io/ponto-equilibrio/ (2026-12-03)
 - [ ] **Teste com 3 a 5 pessoas reais de pelo menos 3 áreas** (ex.: confeitaria, salgados, sabonete) e entrevistas curtas
 
-## Fase 2: Caderno de produtos
+## Fase 2: Caderno de produtos 🟡 *(v0.4, painel em React, dez/2026)*
 
 **Objetivo:** precificar vários produtos sem redigitar nada.
 
-- [ ] Migrar a interface para React + Vite + Tailwind ([ADR-0003](adr/0003-react-vite-tailwind.md), aceito)
+- [x] Migrar a interface para React + Vite + Tailwind ([ADR-0003](adr/0003-react-vite-tailwind.md)), como painel administrativo claro, computador primeiro
 - [ ] Ícone e logo sem bolo, que representem qualquer produção (BL-17)
-- [ ] Separar Negócio, Matérias-primas e Produtos (ver [03-arquitetura.md](03-arquitetura.md#fase-2-caderno-de-produtos-separar-negócio-de-produto))
-- [ ] Biblioteca de matérias-primas: atualizou a farinha (ou a glicerina), todos os produtos atualizam
-- [ ] Primeiro uso vazio e cadastro guiado, sem produto de exemplo (BL-16)
-- [ ] Conversão de unidades: kg↔g, L↔ml, dúzia↔un (BL-07)
-- [ ] Duplicar produto ("Sabonete de lavanda" → "Sabonete de alecrim")
-- [ ] Exportar e importar backup (arquivo JSON)
+- [x] Separar Negócio, Matérias-primas e Produtos (schema v3, ver [03-arquitetura.md](03-arquitetura.md#modelo-de-dados-schema-v3-caderno)), com a v0.3 migrada para o primeiro produto
+- [x] Biblioteca de matérias-primas: atualizou a farinha (ou a glicerina), todos os produtos atualizam
+- [x] Primeiro uso vazio e cadastro guiado, sem produto de exemplo (BL-16; falta medir o tempo com pessoas reais)
+- [x] Conversão de unidades: kg↔g, L↔ml, dúzia↔un (BL-07)
+- [x] Duplicar produto ("Sabonete de lavanda" → "Sabonete de alecrim")
+- [x] Exportar e importar backup (arquivo JSON)
+- [ ] Publicar a v0.4: GitHub Actions gera o `dist/` e o Pages passa a servir o build
+- [ ] Testes de interface (Playwright) para os fluxos principais
 
 ## Fase 3: Visão do negócio
 

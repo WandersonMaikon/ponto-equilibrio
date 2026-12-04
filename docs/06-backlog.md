@@ -11,7 +11,7 @@ Tipo: 🆕 funcionalidade · 🐞 defeito/inconsistência do protótipo · ♿ a
 | BL-04 | 🆕 | P1 | Compartilhar resumo pelo WhatsApp | 1 | ✅ v0.2 (falta testar num celular de verdade) |
 | BL-05 | 🐞 | P2 | Energia não é dividida pela fornada | 1 | ✅ v0.2 (substituído pelo BL-15) |
 | BL-06 | 🆕 | P2 | Alerta de capacidade de horas | 3 | |
-| BL-07 | 🆕 | P2 | Conversão de unidades | 2 | |
+| BL-07 | 🆕 | P2 | Conversão de unidades | 2 | ✅ v0.4 |
 | BL-08 | 🐞 | P2 | Limites e rótulos do slider de margem | 1 | ✅ v0.2 |
 | BL-09 | 🐞 | P3 | Textos iniciais desatualizados no HTML | 1 | ✅ v0.2 |
 | BL-10 | ♿ | P2 | Rótulos acessíveis nas linhas de matéria-prima | 1 | ✅ v0.2 |
@@ -72,9 +72,9 @@ Com o padrão, 100 unidades × 30 min = 50 h, mas o valor/hora usa 120 h/mês. A
 - [ ] Avisar quando `(volume ÷ rendimento) × tempo_ativo_na_produção > horas/mês` (não cabe) e quando sobra muita hora
 
 ### BL-07 · Conversão de unidades
-- [ ] O pacote pode estar em kg/L/dúzia e o uso em g/ml/un
-- [ ] Unidades: g, kg, ml, L, un, dúzia
-- [ ] Testes com `src/core/units.js`
+- [x] O pacote pode estar em kg/L/dúzia e o uso em g/ml/un
+- [x] Unidades: g, kg, ml, L, un, dúzia
+- [x] Testes com `src/core/units.js` (em `tests/catalog.test.js`)
 
 ### BL-08 · Limites e rótulos do slider de margem
 - [x] O campo aceita até 85% e o slider vai até 80%. Unificar em 80%
@@ -121,14 +121,14 @@ O service worker usa *stale-while-revalidate*: uma versão nova só aparece no *
 ### BL-16 · Primeiro uso vazio e cadastro guiado
 **Como** quem produz qualquer coisa, **quero** começar com o app vazio e ter orientação no cadastro **para** não precisar apagar um produto de exemplo que não é o meu.
 
-- [ ] Primeiro acesso sem produto de exemplo: uma frase explica o app e leva ao primeiro passo
-- [ ] Ordem guiada: dados do negócio → matérias-primas → produto (pode pular e voltar)
-- [ ] Cada campo tem exemplo (placeholder) e dica com valor de referência; nada vem preenchido no lugar da pessoa
-- [ ] Enquanto faltar dado obrigatório, o app mostra o que falta em vez de um preço incompleto (RF-16, RN-15)
-- [ ] O app não sugere produtos, matérias-primas, quantidades nem preços (sem IA, sem modelos prontos)
+- [x] Primeiro acesso sem produto de exemplo: uma frase explica o app e leva ao primeiro passo
+- [x] Ordem guiada: dados do negócio → matérias-primas → produto (pode pular e voltar). Feito com o cartão "Primeiros passos" na tela Início
+- [x] Cada campo tem exemplo e dica com valor de referência; nada vem preenchido no lugar da pessoa
+- [x] Enquanto faltar dado obrigatório, o app mostra o que falta em vez de um preço incompleto (RF-16, RN-15), com atalho para cada campo
+- [x] O app não sugere produtos, matérias-primas, quantidades nem preços (sem IA, sem modelos prontos)
 - [ ] Meta no teste com pessoas reais: primeiro preço com os próprios dados em < 3 minutos
 
 ### BL-17 · Ícone e logo ainda são um bolo
-O logo do cabeçalho e o ícone do app (`assets/icons/`) desenham um bolo, mas o app serve para qualquer produto ([visão](01-visao-produto.md)).
+O ícone do app (`public/icons/`) desenha um bolo (o painel já usa uma balança no cabeçalho), mas o app serve para qualquer produto ([visão](01-visao-produto.md)).
 - [ ] Novo símbolo neutro, ligado a preço ou equilíbrio (ex.: balança)
-- [ ] Gerar de novo os PNGs (32, 180, 192, 512 e *maskable*) e trocar o SVG do cabeçalho
+- [ ] Gerar de novo os PNGs (32, 180, 192, 512 e *maskable*) e o `icon.svg`
