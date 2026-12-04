@@ -21,7 +21,7 @@ Tipo: 🆕 funcionalidade · 🐞 defeito/inconsistência do protótipo · ♿ a
 | BL-14 | 🔧 | P2 | Aviso de "nova versão disponível" do service worker | 1 | ✅ v0.3 |
 | BL-15 | 🆕 | P1 | Qualquer produto: rendimento e unidade de venda | 1 | ✅ v0.3 |
 | BL-16 | 🆕 | P2 | Primeiro uso vazio e cadastro guiado | 2 | |
-| BL-17 | 🐞 | P3 | Ícone e logo ainda são um bolo | 2 | |
+| BL-17 | 🐞 | P3 | Ícone e logo ainda são um bolo | 2 | ✅ v0.4 |
 
 ---
 
@@ -130,5 +130,5 @@ O service worker usa *stale-while-revalidate*: uma versão nova só aparece no *
 
 ### BL-17 · Ícone e logo ainda são um bolo
 O ícone do app (`public/icons/`) desenha um bolo (o painel já usa uma balança no cabeçalho), mas o app serve para qualquer produto ([visão](01-visao-produto.md)).
-- [ ] Novo símbolo neutro, ligado a preço ou equilíbrio (ex.: balança)
-- [ ] Gerar de novo os PNGs (32, 180, 192, 512 e *maskable*) e o `icon.svg`
+- [x] Novo símbolo neutro, ligado a preço ou equilíbrio: balança com o travessão nivelado, branca sobre o índigo do painel; o cabeçalho usa o mesmo ícone
+- [x] Gerar de novo os PNGs (32, 180, 192, 512 e *maskable*) e o `icon.svg`, todos pelo `scripts/gerar-icones.py` (Python + Pillow), a partir de uma geometria só

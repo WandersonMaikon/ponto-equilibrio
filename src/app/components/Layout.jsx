@@ -7,11 +7,7 @@ import { Button, Dialog, Icon } from './ui.jsx';
 function Brand() {
   return (
     <a href={href.home} className="flex items-center gap-2.5 rounded-lg">
-      <span className="grid size-8 place-items-center rounded-lg bg-accent-600 text-white">
-        <svg viewBox="0 0 24 24" className="size-[18px]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-          <path d="M12 4v16M5 20h14M4 9h16M7 9l-3 6h6L7 9zM17 9l-3 6h6l-3-6z" />
-        </svg>
-      </span>
+      <img src={`${import.meta.env.BASE_URL}icons/icon.svg`} alt="" className="size-8" />
       <span className="leading-tight">
         <span className="block text-[15px] font-semibold tracking-tight text-zinc-900">Ponto Equilíbrio</span>
         <span className="block text-xs text-zinc-500">Precificação</span>

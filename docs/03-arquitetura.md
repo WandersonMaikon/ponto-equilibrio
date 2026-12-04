@@ -7,7 +7,8 @@ Decisões registradas em [`adr/`](adr/). O protótipo em `prototipo/` continua c
 ```
 index.html                 ← entrada do Vite (o build acrescenta CSP, manifest e assets)
 vite.config.js             ← React, Tailwind 4, PWA (registerType: 'prompt'), CSP só no build, base './'
-public/icons/              ← ícones do app (copiados como estão)
+public/icons/              ← ícones do app (copiados como estão), gerados por scripts/gerar-icones.py
+scripts/gerar-icones.py    ← desenha a balança em SVG e PNG (Python + Pillow; só para refazer os ícones)
 src/
   core/                    ← regras de negócio PURAS (sem React, sem DOM), testadas
     pricing.js             ← motor de cálculo (RN-00..RN-12), DEFAULT_INPUT = caso de ouro

@@ -11,6 +11,10 @@ Tudo vive em `src/app/styles.css` (tokens no `@theme` do Tailwind 4 e componente
 3. **Números são o conteúdo.** Algarismos tabulares (`.tabular`), preço grande, rótulos pequenos e cinza.
 4. **O painel conta o que falta.** Campo vazio não vira zero: em vez de um preço errado, a lista do que falta, com atalho para cada campo.
 
+## Ícone
+
+Balança com o travessão nivelado (o equilíbrio entre custo e preço), branca sobre o `accent-600`. Vale para o app instalado, o favicon e o cabeçalho do painel. Versão *maskable* com o desenho dentro da área segura; a do iPhone (180 px) é quadrada e sem transparência. Para mudar, edite a geometria em `scripts/gerar-icones.py` e rode `python scripts/gerar-icones.py public/icons`.
+
 ## Tipografia
 
 Uma família só: **Inter** variável (OFL), servida pelo próprio app.

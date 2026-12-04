@@ -28,7 +28,7 @@
 **Objetivo:** precificar vários produtos sem redigitar nada.
 
 - [x] Migrar a interface para React + Vite + Tailwind ([ADR-0003](adr/0003-react-vite-tailwind.md)), como painel administrativo claro, computador primeiro
-- [ ] Ícone e logo sem bolo, que representem qualquer produção (BL-17)
+- [x] Ícone e logo sem bolo, que representem qualquer produção (BL-17): balança nivelada
 - [x] Separar Negócio, Matérias-primas e Produtos (schema v3, ver [03-arquitetura.md](03-arquitetura.md#modelo-de-dados-schema-v3-caderno)), com a v0.3 migrada para o primeiro produto
 - [x] Biblioteca de matérias-primas: atualizou a farinha (ou a glicerina), todos os produtos atualizam
 - [x] Primeiro uso vazio e cadastro guiado, sem produto de exemplo (BL-16; falta medir o tempo com pessoas reais)
