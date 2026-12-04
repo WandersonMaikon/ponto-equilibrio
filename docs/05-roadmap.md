@@ -35,7 +35,7 @@
 - [x] Conversão de unidades: kg↔g, L↔ml, dúzia↔un (BL-07)
 - [x] Duplicar produto ("Sabonete de lavanda" → "Sabonete de alecrim")
 - [x] Exportar e importar backup (arquivo JSON)
-- [ ] Publicar a v0.4: GitHub Actions gera o `dist/` e o Pages passa a servir o build
+- [x] Publicar a v0.4: GitHub Actions gera o `dist/` e o Pages passa a servir o build (2026-12-04)
 - [x] Testes de interface (Playwright) para os fluxos principais, rodando no CI antes de publicar (ADR-0004)
 
 ## Fase 3: Visão do negócio
