@@ -35,3 +35,17 @@ test('resumo sem forno, com rendimento e unidade de venda', () => {
   assert.doesNotMatch(text, /Gás de cozinha|elétrico/);
   assert.match(text, /CUSTO TOTAL POR KG:/);
 });
+
+test('resumo com outra forma de venda (RN-18): só entram as completas', () => {
+  const r = calculatePricing(structuredClone(DEFAULT_INPUT));
+  const slice = calculatePricing({ ...structuredClone(DEFAULT_INPUT), yield: { qty: 12, unit: 'fatia' } });
+  const pending = calculatePricing({ ...structuredClone(DEFAULT_INPUT), yield: { qty: 1, unit: 'cento' } });
+  const text = nbsp(
+    buildSummary('Bolo', r, [
+      { complete: true, result: slice },
+      { complete: false, result: pending },
+    ]),
+  );
+  assert.match(text, /Em fatias \(12 fatias por produção\): R\$ [\d,]+ por fatia/);
+  assert.doesNotMatch(text, /centos/);
+});

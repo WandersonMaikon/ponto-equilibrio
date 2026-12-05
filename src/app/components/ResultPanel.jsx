@@ -1,7 +1,7 @@
 // Resultado do produto: preço, composição, equilíbrio e projeção. Só mostra números
 // que o core calculou; com dado faltando, mostra o que falta (RF-16, RN-15).
 import { buildSummary } from '../../core/summary.js';
-import { formatBRL, formatPct, formatUnits, unitName } from '../../core/format.js';
+import { formatBRL, formatPct, formatUnits, unitName, unitPluralName } from '../../core/format.js';
 import { href } from '../router.js';
 import { useToast } from '../store.jsx';
 import { Button, Icon } from './ui.jsx';
@@ -75,14 +75,14 @@ function Pending({ issues, onIssue }) {
   );
 }
 
-export default function ResultPanel({ product, result: r, issues, onIssue }) {
+export default function ResultPanel({ product, result: r, issues, onIssue, forms = [] }) {
   const toast = useToast();
   if (issues.length > 0) return <Pending issues={issues} onIssue={onIssue} />;
 
   const per = unitName(r.saleUnit);
 
   async function share() {
-    const text = buildSummary(product.name, r);
+    const text = buildSummary(product.name, r, forms);
     try {
       if (navigator.share && matchMedia('(pointer: coarse)').matches) {
         await navigator.share({ text });
@@ -119,6 +119,28 @@ export default function ResultPanel({ product, result: r, issues, onIssue }) {
             <dd className="tabular mt-0.5 font-semibold text-zinc-900">{formatPct(r.effectiveMarginPct)}</dd>
           </div>
         </dl>
+
+        {forms.some((f) => f.complete) && (
+          <ul aria-label="Outras formas de venda" className="mt-4 space-y-1 rounded-lg bg-zinc-50 px-3 py-2.5 text-[13px]">
+            {forms
+              .filter((f) => f.complete)
+              .map(({ form, result: f }) => (
+                <li key={form.id} className="flex justify-between gap-3">
+                  <button
+                    type="button"
+                    onClick={() => document.getElementById('formas-de-venda')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+                    className="text-left text-zinc-700 hover:text-accent-700 hover:underline"
+                  >
+                    Em {unitPluralName(f.saleUnit)}
+                  </button>
+                  <span className="tabular font-semibold text-zinc-900">
+                    {formatBRL(f.finalPrice)}
+                    <span className="font-normal text-zinc-500"> por {unitName(f.saleUnit)}</span>
+                  </span>
+                </li>
+              ))}
+          </ul>
+        )}
 
         {r.isLoss && (
           <p role="alert" className="mt-4 flex gap-2 rounded-lg bg-red-50 px-3 py-2.5 text-[13px] text-red-800">

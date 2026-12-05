@@ -13,12 +13,12 @@ src/
   core/                    ← regras de negócio PURAS (sem React, sem DOM), testadas
     pricing.js             ← motor de cálculo (RN-00..RN-12), DEFAULT_INPUT = caso de ouro
     units.js               ← unidades g/kg/ml/L/un/dúzia e conversão para a base
-    catalog.js             ← caderno → entrada do motor; o que falta (RN-15); RN-13/14; resumos; previsão do mês (RN-16)
+    catalog.js             ← caderno → entrada do motor; o que falta (RN-15); RN-13/14; resumos; previsão do mês (RN-16); outras formas de venda (RN-18)
     breakeven.js           ← ponto de equilíbrio de um produto: mês por quantidade, gráfico em %, tabela (RN-17)
     format.js              ← formatBRL, formatPct, parseDecimal (vírgula), formatInputNumber
     summary.js             ← texto da ficha para compartilhar
   state/
-    storage.js             ← load/save/migrate v1→v2→v3, saneamento, backup (storage injetável)
+    storage.js             ← load/save/migrate v1→v2→v3→v4, saneamento, backup (storage injetável)
     reducer.js             ← ações do caderno (puro: id e horário vêm na ação)
   app/                     ← interface React
     main.jsx, App.jsx      ← provedores e troca de página
@@ -27,7 +27,7 @@ src/
     pricing.js             ← usePricedProducts (chama o core), useCreateProduct
     styles.css             ← Tailwind 4, tokens e componentes base
     fonts/                 ← Inter variável (OFL), empacotada pelo Vite
-    components/            ← ui.jsx (Button, Field, NumberInput, Dialog…), Layout, MaterialDialog, ResultPanel, UpdatePrompt
+    components/            ← ui.jsx (Button, Field, NumberInput, Dialog…), Layout, MaterialDialog, ResultPanel, SaleForms, UpdatePrompt
     pages/                 ← Home, Products, ProductEditor, Materials, BreakEven (carregada à parte, com lazy), Business
 tests/                     ← pricing, catalog (com units e format), storage, reducer, summary, router
 e2e/                       ← testes de interface (Playwright): painel.spec.js (computador), celular.spec.js
@@ -53,13 +53,13 @@ playwright.config.js       ← build + preview na porta 4174; perfis computador 
 - **O estado é um objeto serializável**: salvar, restaurar, desfazer e fazer backup é só JSON.
 - **Desfazer** guarda o estado anterior e o devolve com a ação `replace`.
 
-## Modelo de dados (schema v3, caderno)
+## Modelo de dados (schema v4, caderno)
 
 Chave no `localStorage`: `pe:v1:recipe` (mantida desde a v0.1 para não perder dados).
 
 ```jsonc
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "business": {                      // vale para todos os produtos
     "monthlySalary": 2640, "monthlyHours": 120, "monthlyFixedCosts": 300,
     "gasCylinderPrice": 117, "tariffKwh": 0.95,
@@ -77,6 +77,9 @@ Chave no `localStorage`: `pe:v1:recipe` (mantida desde a v0.1 para não perder d
       "appliances": { "watts": 600, "minutes": 6 },
       "laborMinutes": 30, "packaging": 2.5,
       "marginPct": 30, "salesFeePct": 0, "roundUp": false, "monthlyVolume": 100,
+      "saleForms": [                                            // outras formas de venda (RN-18)
+        { "id": "f1", "unit": "fatia", "yieldQty": 12, "packaging": 0.5, "extraMinutes": 10, "chargedPrice": null }
+      ],
       "createdAt": "…", "updatedAt": "…"
     }
   ]
@@ -85,9 +88,9 @@ Chave no `localStorage`: `pe:v1:recipe` (mantida desde a v0.1 para não perder d
 
 - Campo numérico não preenchido é `null`, nunca `0` (RN-15). Zero é resposta válida.
 - `buildPricingInput` converte o caderno para o formato de `DEFAULT_INPUT` (unidades para a base, campos vazios como 0) e `calculatePricing` faz a conta de sempre. `productIssues` lista o que falta; o painel só mostra o preço quando a lista está vazia.
-- **Migração:** v1 (bolo, v0.2) → v2 (um produto, v0.3) → v3. A v3 tira os dados do negócio do produto, cria uma matéria-prima por ingrediente e um produto `p1` que aponta para elas. O preço salvo não muda (testado).
+- **Migração:** v1 (bolo, v0.2) → v2 (um produto, v0.3) → v3. A v3 tira os dados do negócio do produto, cria uma matéria-prima por ingrediente e um produto `p1` que aponta para elas. O preço salvo não muda (testado). v3 → v4 só acrescenta `saleForms: []` a cada produto.
 - **Saneamento:** chave desconhecida sai; número inválido ou negativo vira `null`; margem ≤ 80% e taxa ≤ 50%; item que aponta para matéria-prima inexistente sai; id repetido ganha id novo.
-- **Backup:** `exportBackup` gera o JSON com `app: 'ponto-equilibrio'`; `parseBackup` só aceita arquivo com `schemaVersion` 1, 2 ou 3 e passa pela migração.
+- **Backup:** `exportBackup` gera o JSON com `app: 'ponto-equilibrio'`; `parseBackup` só aceita arquivo com `schemaVersion` 1, 2, 3 ou 4 e passa pela migração.
 
 > ⚠️ Com vários produtos, cada um ainda rateia **todos** os custos fixos pelo seu próprio volume mensal (RN-06), e o ponto de equilíbrio é por produto (RN-10). Ratear pelo mix de produtos muda essas regras e pede uma ADR própria (fase 3).
 
@@ -111,7 +114,7 @@ GitHub Pages. O app é estático, com `base: './'` e rotas com `#`, então funci
 - `npm test`: 54 testes com node:test, sem dependências.
   - `pricing`: fórmulas e caso de ouro
   - `catalog`: caso de ouro montado pelo caderno, conversão de unidades, o que falta (RN-15), RN-13/14, número com vírgula, resumos
-  - `storage`: caderno vazio, salvar e carregar, migração v1 e v2 → v3 com o mesmo preço, saneamento, backup
+  - `storage`: caderno vazio, salvar e carregar, migração v1, v2 e v3 → v4 com o mesmo preço, saneamento, backup
   - `reducer`: excluir matéria-prima tira dos produtos, duplicar, atualizar
   - `summary`, `router`
 - `npm run test:e2e`: 19 testes de interface com Playwright ([ADR-0004](adr/0004-playwright-testes-de-interface.md)), contra o build de produção.

@@ -39,6 +39,7 @@
 - [x] Testes de interface (Playwright) para os fluxos principais, rodando no CI antes de publicar (ADR-0004)
 - [x] Início como painel do mês: previsão, avisos e gráficos (RN-16)
 - [x] Tela do ponto de equilíbrio com gráfico e simulador (BL-18, RN-17)
+- [x] Outras formas de venda do mesmo produto: inteiro ou em fatias, unidade ou cento, com conferência do preço cobrado (BL-19, RN-18)
 
 ## Fase 3: Visão do negócio
 

@@ -68,6 +68,14 @@ Pensada para quem tem pouca intimidade com tecnologia: poucos números, rótulos
 - **Quanto cada produto deixa no mês:** barras horizontais ordenadas, numa cor só (`accent-600`), com o valor em texto na ponta; a largura vem do core (`barPct`).
 - **Para onde vai o preço:** barra segmentada alta (28 px, cantos de 4 px, 2 px entre partes) com o % escrito dentro quando cabe (≥ 11%) e legenda com R$; texto branco sobre `series-1/6/7` e `zinc-950` sobre as outras. Com mais de um produto completo, escolhe-se o produto numa lista.
 
+### Ficha do produto: outras formas de venda
+
+Cartão "Outras formas de venda", depois de "Venda", com exemplos de vários tipos de produto. Vazio, explica em uma frase o que faz e oferece "Adicionar forma de venda".
+
+- Cada forma é um quadro com título ("Em fatias") e o botão "Tirar", que tem Desfazer. Quatro campos: "Uma produção rende" (número e unidade), "Embalagem por fatia", "Tempo a mais por produção" e "Quanto você cobra por fatia" (opcional).
+- Embaixo, sobre fundo cinza-claro: preço sugerido em letras grandes, custo e lucro; a tabela "Uma produção vendida…" compara as fatias com o produto inteiro, seguida de uma frase com a diferença ("vende R$ 10,24 a mais"); a conferência do preço cobrado em verde com ✓ (lucro) ou vermelho com ⚠ e o preço mínimo (prejuízo); o ponto de equilíbrio se vendesse só assim.
+- O painel de resultado mostra o preço de cada forma logo abaixo do preço principal, e a lista de produtos mostra "Em fatias: R$ 4,09/fatia" embaixo do nome.
+
 ### Tela Ponto de equilíbrio
 
 Item próprio no menu (ícone de balança), entre Matérias-primas e Negócio. A ficha do produto mostra o número em destaque e o link "Ver gráfico e simular".

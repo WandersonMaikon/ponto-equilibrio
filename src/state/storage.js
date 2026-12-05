@@ -5,13 +5,14 @@
 //   v1 (v0.1–v0.2) uma receita de bolo
 //   v2 (v0.3)      um produto qualquer, tudo por produção ÷ rendimento
 //   v3 (fase 2)    caderno: negócio + matérias-primas + produtos
+//   v4 (v0.5)      produto com outras formas de venda (RN-18): saleForms
 import { DEFAULT_INPUT, HEATING_TYPES, SALE_UNITS } from '../core/pricing.js';
 import { UNITS } from '../core/units.js';
 import { emptyBusiness } from '../core/catalog.js';
 
 /** Nome da chave mantido desde a v0.1 para não perder dados (ADR-0002). */
 export const STORAGE_KEY = 'pe:v1:recipe';
-export const SCHEMA_VERSION = 3;
+export const SCHEMA_VERSION = 4;
 
 /** Caderno vazio: o primeiro uso começa sem exemplo (RF-14). */
 export function defaultState() {
@@ -163,6 +164,21 @@ function sanitizeMaterials(list) {
   );
 }
 
+function sanitizeSaleForms(list) {
+  if (!Array.isArray(list)) return [];
+  return uniqueIds(
+    list.filter(isPlainObject).map((f) => ({
+      id: text(f.id, 40),
+      unit: f.unit in SALE_UNITS ? f.unit : 'fatia',
+      yieldQty: numOrNull(f.yieldQty),
+      packaging: numOrNull(f.packaging),
+      extraMinutes: numOrNull(f.extraMinutes),
+      chargedPrice: numOrNull(f.chargedPrice),
+    })),
+    'f',
+  );
+}
+
 function sanitizeProducts(list, materialIds) {
   if (!Array.isArray(list)) return [];
   return uniqueIds(
@@ -190,6 +206,7 @@ function sanitizeProducts(list, materialIds) {
         salesFeePct: Math.min(50, numOrNull(p.salesFeePct) ?? 0),
         roundUp: Boolean(p.roundUp),
         monthlyVolume: numOrNull(p.monthlyVolume),
+        saleForms: sanitizeSaleForms(p.saleForms),
         createdAt: text(p.createdAt, 40) || null,
         updatedAt: text(p.updatedAt, 40) || null,
       };
@@ -198,11 +215,13 @@ function sanitizeProducts(list, materialIds) {
   );
 }
 
-/** Converte qualquer JSON salvo (v1, v2 ou v3) para o formato atual. */
+/** Converte qualquer JSON salvo (v1 a v4) para o formato atual. */
 export function migrate(raw) {
   if (!isPlainObject(raw)) return defaultState();
   if (raw.schemaVersion === 1) raw = migrateV1toV2(raw);
   if (raw.schemaVersion === 2) raw = migrateV2toV3(raw);
+  // v3 → v4: os produtos ganham "outras formas de venda", que começam vazias (o saneamento cria a lista).
+  if (raw.schemaVersion === 3) raw = { ...raw, schemaVersion: 4 };
   if (raw.schemaVersion !== SCHEMA_VERSION) return defaultState();
 
   const materials = sanitizeMaterials(raw.materials);
@@ -250,7 +269,7 @@ export function parseBackup(fileText) {
   } catch {
     return { ok: false, error: 'O arquivo não é um backup válido (JSON ilegível).' };
   }
-  if (!isPlainObject(raw) || ![1, 2, 3].includes(raw.schemaVersion)) {
+  if (!isPlainObject(raw) || ![1, 2, 3, 4].includes(raw.schemaVersion)) {
     return { ok: false, error: 'O arquivo não parece um backup do Ponto Equilíbrio.' };
   }
   return { ok: true, state: migrate(raw) };

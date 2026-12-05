@@ -23,6 +23,7 @@ export const MIN_DIVISOR = 0.05;
 export const SALE_UNITS = Object.freeze({
   un: { singular: 'unidade', plural: 'unidades' },
   fatia: { singular: 'fatia', plural: 'fatias' },
+  pedaco: { singular: 'pedaço', plural: 'pedaços' },
   pote: { singular: 'pote', plural: 'potes' },
   duzia: { singular: 'dúzia', plural: 'dúzias' },
   cento: { singular: 'cento', plural: 'centos' },
@@ -99,9 +100,12 @@ export function laborCost({ monthlySalary, monthlyHours, activeMinutes } = {}, y
   return { hourlyRate, batchCost, cost: batchCost / toYield(yieldQty) };
 }
 
-/** Rateio dos custos fixos mensais pelo volume estimado (RN-06). */
-export function fixedCostPerUnit({ monthlyFixedCosts, monthlyVolume } = {}) {
-  const volume = toCount(monthlyVolume);
+/**
+ * Rateio dos custos fixos mensais pelo volume estimado (RN-06).
+ * `exactVolume`: aceita volume fracionado (outra forma de venda do mesmo produto, RN-18).
+ */
+export function fixedCostPerUnit({ monthlyFixedCosts, monthlyVolume, exactVolume = false } = {}) {
+  const volume = exactVolume ? toNumber(monthlyVolume) || 1 : toCount(monthlyVolume);
   return { monthlyVolume: volume, cost: toNumber(monthlyFixedCosts) / volume };
 }
 

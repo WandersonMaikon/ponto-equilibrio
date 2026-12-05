@@ -1,9 +1,12 @@
 // Texto da ficha de precificação para compartilhar (BL-04). Puro e testável.
-import { formatBRL, formatPct, formatUnits, unitName } from './format.js';
+import { formatBRL, formatPct, formatUnits, unitName, unitPluralName } from './format.js';
 
 const HEATING_LABEL = { gas: 'Gás de cozinha', electric: 'Forno/fogão elétrico' };
 
-export function buildSummary(productName, r) {
+/**
+ * @param {object[]} forms  Outras formas de venda (RN-18), de priceSaleForms; só entram as completas.
+ */
+export function buildSummary(productName, r, forms = []) {
   const name = (productName || 'Meu produto').trim().toUpperCase();
   const per = unitName(r.saleUnit);
   const breakEven =
@@ -27,6 +30,12 @@ export function buildSummary(productName, r) {
     '----------------------------------------',
     `💰 CUSTO TOTAL POR ${per.toUpperCase()}: ${formatBRL(r.totalUnitCost)}`,
     `🏷️ PREÇO DE VENDA SUGERIDO: ${formatBRL(r.finalPrice)} por ${per}`,
+    ...forms
+      .filter((f) => f.complete)
+      .map(
+        ({ result: f }) =>
+          `🔹 Em ${unitPluralName(f.saleUnit)} (${formatUnits(f.yieldQty, f.saleUnit)} por produção): ${formatBRL(f.finalPrice)} por ${unitName(f.saleUnit)}`,
+      ),
     profitLine,
     `💳 Taxas de venda (${formatPct(r.salesFeePct)}): ${formatBRL(r.feeAmount)}`,
     `⚖️ Ponto de equilíbrio: ${breakEven}`,

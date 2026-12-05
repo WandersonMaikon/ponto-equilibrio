@@ -1,7 +1,7 @@
 // Caderno de produtos (fase 2): negócio + matérias-primas + produtos.
 // Puro: monta a entrada do motor (pricing.js) a partir do caderno e aponta o
 // que falta preencher (RN-15). A conta continua toda em calculatePricing.
-import { calculatePricing } from './pricing.js';
+import { calculatePricing, SALE_UNITS } from './pricing.js';
 import { UNITS, isCompatible, toBase } from './units.js';
 
 /** Campo vazio: null, undefined, '' ou número inválido. Zero NÃO é vazio. */
@@ -37,6 +37,7 @@ export function emptyProduct(business = emptyBusiness(), id = '') {
     salesFeePct: business.defaultSalesFeePct ?? 0,
     roundUp: false,
     monthlyVolume: null,
+    saleForms: [],
   };
 }
 
@@ -291,4 +292,128 @@ export function attentionItems(priced, materials, products) {
     }
   }
   return items;
+}
+
+// =============================================================================
+// Outras formas de venda do mesmo produto (RN-18): o bolo inteiro ou em fatias,
+// o salgado por unidade ou por cento. É a mesma produção, dividida de outro jeito.
+// =============================================================================
+
+/** Quantas unidades cada forma "contável" tem (para sugerir o rendimento). */
+const COUNT_UNITS = { un: 1, duzia: 12, cento: 100 };
+
+/** Forma de venda nova: começa em fatias (ou em unidades, se o produto já é vendido em fatias). */
+export function emptySaleForm(product, id = '') {
+  return {
+    id,
+    unit: product?.yield?.unit === 'fatia' ? 'un' : 'fatia',
+    yieldQty: null,
+    packaging: null,
+    extraMinutes: null,
+    chargedPrice: null,
+  };
+}
+
+/**
+ * Rendimento que dá para deduzir sem a pessoa contar: 100 unidades = 8,33 dúzias = 1 cento.
+ * Só entre unidade, dúzia e cento; nos outros casos (fatia, kg…) devolve null.
+ */
+export function suggestedFormYield(product, unit) {
+  const from = COUNT_UNITS[product?.yield?.unit];
+  const to = COUNT_UNITS[unit];
+  const qty = product?.yield?.qty;
+  if (!from || !to || isBlank(qty) || Number(qty) <= 0) return null;
+  return Math.round(((Number(qty) * from) / to) * 10000) / 10000;
+}
+
+/** O que falta numa forma de venda. Embalagem, tempo a mais e preço cobrado são opcionais. */
+export function saleFormIssues(form) {
+  if (isBlank(form.yieldQty) || Number(form.yieldQty) <= 0) {
+    const plural = (SALE_UNITS[form.unit] ?? SALE_UNITS.un).plural;
+    return [{ area: 'produto', field: `form-${form.id}`, message: `Quantas ${plural} saem de uma produção` }];
+  }
+  return [];
+}
+
+/**
+ * Entrada de calculatePricing para outra forma de venda: a mesma produção, com outro
+ * rendimento, a embalagem dessa forma e o tempo a mais (cortar, porcionar, embalar).
+ * Os custos fixos continuam por produção: o volume do mês é convertido para a nova forma.
+ */
+export function buildSaleFormInput(business, product, materials, form) {
+  const base = buildPricingInput(business, product, materials);
+  const formYield = num(form.yieldQty);
+  const mainVolume = Math.max(1, Math.floor(base.fixed.monthlyVolume || 1));
+  const ratio = base.yield.qty > 0 ? formYield / base.yield.qty : 0;
+  return {
+    ...base,
+    yield: { qty: formYield, unit: SALE_UNITS[form.unit] ? form.unit : 'un' },
+    packaging: num(form.packaging),
+    labor: { ...base.labor, activeMinutes: base.labor.activeMinutes + num(form.extraMinutes) },
+    fixed: { ...base.fixed, monthlyVolume: mainVolume * ratio, exactVolume: true },
+  };
+}
+
+/**
+ * Confere um preço que a pessoa já cobra (ou quer cobrar) contra o custo calculado.
+ * null se o preço estiver vazio.
+ */
+export function checkPrice(r, price) {
+  if (isBlank(price)) return null;
+  const p = Number(price);
+  const fee = p * (r.salesFeePct / 100);
+  const profit = p - r.totalUnitCost - fee;
+  return {
+    price: p,
+    fee,
+    profit,
+    marginPct: p > 0 ? (profit / p) * 100 : 0,
+    isLoss: profit < -0.005,
+    isProfit: profit > 0.005,
+    /** Diferença para o preço sugerido: positivo = cobra mais que o sugerido. */
+    vsSuggested: p - r.finalPrice,
+    /** Lucro de uma produção inteira vendida assim. */
+    perProduction: profit * r.yieldQty,
+    /** Menor preço sem prejuízo: paga o custo e a taxa de venda. */
+    minPrice: r.salesFeePct < 100 ? r.totalUnitCost / (1 - r.salesFeePct / 100) : null,
+  };
+}
+
+/** Uma produção vendida de cada jeito: quanto vende e quanto sobra de lucro. */
+export function compareSaleForm(main, form) {
+  const mainRevenue = main.finalPrice * main.yieldQty;
+  const formRevenue = form.finalPrice * form.yieldQty;
+  const mainProfit = main.netProfit * main.yieldQty;
+  const formProfit = form.netProfit * form.yieldQty;
+  return {
+    mainRevenue,
+    formRevenue,
+    revenueDiff: formRevenue - mainRevenue,
+    mainProfit,
+    formProfit,
+    profitDiff: formProfit - mainProfit,
+    /** Quanto a forma custa a mais por produção (embalagem e tempo a mais). */
+    extraCost: form.totalUnitCost * form.yieldQty - main.totalUnitCost * main.yieldQty,
+  };
+}
+
+/**
+ * Preço de cada forma de venda de um produto. Cada forma só tem preço quando o produto
+ * está completo e a forma diz quanto uma produção rende.
+ * @returns {{ form, result, issues, complete, comparison, check }[]}
+ */
+export function priceSaleForms(business, product, materials, mainPriced = priceProduct(business, product, materials)) {
+  return (product.saleForms ?? []).map((form) => {
+    const issues = saleFormIssues(form);
+    const result = calculatePricing(buildSaleFormInput(business, product, materials, form));
+    const complete = mainPriced.complete && issues.length === 0;
+    return {
+      form,
+      result,
+      issues,
+      complete,
+      comparison: complete ? compareSaleForm(mainPriced.result, result) : null,
+      check: complete ? checkPrice(result, form.chargedPrice) : null,
+    };
+  });
 }

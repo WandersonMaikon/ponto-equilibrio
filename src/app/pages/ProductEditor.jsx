@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
-import { itemCost, priceProduct } from '../../core/catalog.js';
-import { formatBRL } from '../../core/format.js';
+import { itemCost, priceProduct, priceSaleForms } from '../../core/catalog.js';
+import { formatBRL, unitPluralName } from '../../core/format.js';
 import { LIMITS, SALE_UNITS } from '../../core/pricing.js';
 import { UNITS, compatibleUnits } from '../../core/units.js';
 import { makeId } from '../../state/storage.js';
 import MaterialDialog from '../components/MaterialDialog.jsx';
 import ResultPanel from '../components/ResultPanel.jsx';
+import SaleForms from '../components/SaleForms.jsx';
 import { Button, Card, EmptyState, Field, LinkButton, NumberInput, PageHeader, Segmented, Select, TextInput } from '../components/ui.jsx';
 import { href, navigate } from '../router.js';
 import { useStore } from '../store.jsx';
@@ -170,6 +171,10 @@ export default function ProductEditor({ id }) {
   const priced = useMemo(
     () => (product ? priceProduct(state.business, product, state.materials) : null),
     [product, state.business, state.materials],
+  );
+  const forms = useMemo(
+    () => (product && priced ? priceSaleForms(state.business, product, state.materials, priced) : []),
+    [product, priced, state.business, state.materials],
   );
 
   // Produto novo: já começa no nome.
@@ -353,10 +358,21 @@ export default function ProductEditor({ id }) {
               </label>
             </div>
           </Card>
+
+          <SaleForms
+            product={product}
+            main={result}
+            mainComplete={priced.complete}
+            forms={forms}
+            onChange={(saleForms) => update({ saleForms })}
+            onRemove={(saleForms, form) =>
+              withUndo({ type: 'product/update', id, patch: { saleForms } }, `Venda em ${unitPluralName(form.unit)} tirada.`)
+            }
+          />
         </div>
 
         <aside aria-label="Resultado" className="order-first lg:sticky lg:top-8 lg:order-none">
-          <ResultPanel product={product} result={result} issues={issues} onIssue={onIssue} />
+          <ResultPanel product={product} result={result} issues={issues} onIssue={onIssue} forms={forms} />
         </aside>
       </div>
 

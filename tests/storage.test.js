@@ -89,7 +89,7 @@ test('v1 (bolo, v0.2) migra até o caderno sem mudar o preço', () => {
   const ovenPerCake = (((2000 * (40 / 60)) / 1000) * 0.95) / 2;
   const oldCost = 1.8 + ovenPerCake + 0.057 + 2.5 + 11 + 3;
   const s = migrate(v1);
-  assert.equal(s.schemaVersion, 3);
+  assert.equal(s.schemaVersion, SCHEMA_VERSION);
   assert.equal(s.products[0].name, 'Bolo de cenoura');
   assert.equal(s.products[0].heating.minutes, 20);
   assert.ok(Math.abs(priceOf(s).totalUnitCost - oldCost) < 1e-9);
@@ -162,4 +162,38 @@ test('backup: recusa arquivo que não é do app', () => {
   assert.equal(parseBackup('não é json').ok, false);
   assert.equal(parseBackup('{"nome":"planilha"}').ok, false);
   assert.equal(parseBackup('[1,2]').ok, false);
+});
+
+test('v3 → v4: produtos ganham formas de venda vazias, sem mudar o resto (RN-18)', () => {
+  const s = migrate({
+    schemaVersion: 3,
+    products: [{ id: 'p1', name: 'Bolo', yield: { qty: 1, unit: 'un' }, items: [], monthlyVolume: 100 }],
+  });
+  assert.equal(s.schemaVersion, 4);
+  assert.deepEqual(s.products[0].saleForms, []);
+  assert.equal(s.products[0].monthlyVolume, 100);
+});
+
+test('saneamento das formas de venda: unidade válida, números ou vazio, ids únicos', () => {
+  const s = migrate({
+    schemaVersion: 4,
+    products: [
+      {
+        id: 'p1',
+        name: 'Bolo',
+        saleForms: [
+          { id: 'f1', unit: 'fatia', yieldQty: 12, packaging: 0.5, extraMinutes: '10', chargedPrice: 6, hacker: 1 },
+          { id: 'f1', unit: 'balde', yieldQty: -3, packaging: 'muito' },
+          'lixo',
+        ],
+      },
+    ],
+  });
+  const [a, b] = s.products[0].saleForms;
+  assert.equal(s.products[0].saleForms.length, 2);
+  assert.deepEqual(a, { id: 'f1', unit: 'fatia', yieldQty: 12, packaging: 0.5, extraMinutes: 10, chargedPrice: 6 });
+  assert.equal(b.unit, 'fatia');
+  assert.equal(b.yieldQty, null);
+  assert.equal(b.packaging, null);
+  assert.notEqual(b.id, 'f1');
 });

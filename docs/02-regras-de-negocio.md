@@ -13,7 +13,7 @@ Tudo gira em torno de **uma produção**: uma fornada, uma panela, uma forma de 
 rendimento = quantas unidades de venda uma produção rende     (número > 0; aceita fração, ex.: 2,5 kg)
 ```
 
-- **Unidade de venda:** `unidade`, `fatia`, `pote`, `dúzia`, `cento` ou `kg` (`SALE_UNITS` em pricing.js). É só o nome: a conta é a mesma para todas.
+- **Unidade de venda:** `unidade`, `fatia`, `pedaço`, `pote`, `dúzia`, `cento` ou `kg` (`SALE_UNITS` em pricing.js). É só o nome: a conta é a mesma para todas.
 - **Lançado por produção e dividido pelo rendimento:** matéria-prima (RN-01), forno ou fogão (RN-02), aparelhos elétricos (RN-03) e tempo de trabalho (RN-05).
 - **Lançado direto por unidade de venda:** embalagem (RN-04).
 - **Por mês, em unidades de venda:** volume estimado (RN-06), ponto de equilíbrio (RN-10) e projeção (RN-11).
@@ -85,6 +85,8 @@ custo_unitário  = custo_produção ÷ rendimento
 ```
 custo_fixo_unitário = despesas_fixas_mensais ÷ volume_estimado_mês   (em unidades de venda; inteiro ≥ 1)
 ```
+
+- Numa **outra forma de venda** do mesmo produto (RN-18), o volume é convertido para a nova unidade e pode ser fracionado (`exactVolume`): 100 unidades por mês = 8,33 dúzias. Assim cada produção continua carregando o mesmo custo fixo.
 
 ## RN-07 · Custo total unitário
 
@@ -193,6 +195,25 @@ Com vários produtos, os dados do **negócio** (ganho mensal, horas, custos fixo
   - O **simulador** ("E se eu vender…") só muda `q` na tela; não altera o produto nem o volume previsto.
   - O gráfico desenha `vendas(q)` e `gastos(q)` de 0 até um número redondo um pouco acima do maior entre previsto, ponto de equilíbrio e simulação. A área entre as linhas antes do cruzamento é o prejuízo; depois, o lucro. Funções em `src/core/breakeven.js` (`monthAt`, `breakEvenSummary`, `breakEvenChart`, `breakEvenTable`).
   - O ponto de equilíbrio de **vários produtos juntos** (mix) continua pendente (RF-20, pede ADR).
+- **RN-18 · Outras formas de venda do mesmo produto:** o bolo inteiro ou em fatias, o salgado por unidade ou por cento, o sabonete em barra ou em pedaços. É **a mesma produção**, dividida de outro jeito; cada forma informa:
+  - quantas unidades dessa forma saem de uma produção (obrigatório; entre unidade, dúzia e cento o app já sugere a conta: 100 unidades = 8,33 dúzias = 1 cento);
+  - a embalagem por unidade dessa forma (opcional; **troca** a embalagem do produto);
+  - o tempo a mais por produção para cortar, separar e embalar (opcional; **soma** ao tempo de trabalho do produto);
+  - quanto a pessoa cobra (opcional, só para conferir).
+
+  A conta é a de sempre (RN-00 a RN-12), com o rendimento, a embalagem e o tempo da forma, a mesma margem e taxa do produto e os custos fixos por produção (RN-06):
+  ```
+  vendas_por_produção  = preço_da_forma × rendimento_da_forma
+  lucro_por_produção   = lucro_unitário_da_forma × rendimento_da_forma
+  diferença            = vendas_por_produção(forma) − vendas_por_produção(produto)
+  custo_a_mais         = custo_total_da_forma × rendimento_da_forma − custo_total × rendimento   (embalagem e tempo a mais)
+  ```
+  - Sem embalagem nem tempo a mais diferentes, as fatias somam exatamente o preço do bolo inteiro (testado).
+  - Caso de ouro em 12 fatias, com embalagem de R$ 0,50 por fatia e 10 minutos a mais: **R$ 4,09 por fatia**; uma produção vende R$ 49,06 em fatias contra R$ 38,82 inteira.
+  - **Conferir o preço cobrado:** `taxa = preço × taxa_de_venda`, `lucro = preço − custo_total − taxa`, margem = lucro ÷ preço. Prejuízo aparece com o **preço mínimo** `custo_total ÷ (1 − taxa_de_venda)`.
+  - O ponto de equilíbrio da forma diz quantas unidades dela pagariam os custos fixos **se o produto fosse vendido só assim**.
+  - A forma só tem preço quando o produto está completo. A previsão do mês (RN-16) e a tela do ponto de equilíbrio continuam usando a forma principal e o volume do produto.
+  - Funções em `src/core/catalog.js`: `emptySaleForm`, `suggestedFormYield`, `saleFormIssues`, `buildSaleFormInput`, `checkPrice`, `compareSaleForm`, `priceSaleForms`. Testes em `tests/saleforms.test.js`.
 - **Padrões do negócio:** margem e taxa de um produto novo partem dos padrões do negócio (30% e 0%); depois, cada produto tem a sua.
 
 ## Valores padrão e limites

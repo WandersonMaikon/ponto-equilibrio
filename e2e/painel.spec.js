@@ -88,7 +88,7 @@ test('primeiro uso: do caderno vazio ao caso de ouro digitado pela interface (R$
 
   // Ficou salvo no aparelho, no formato novo
   const saved = await savedState(page);
-  expect(saved.schemaVersion).toBe(3);
+  expect(saved.schemaVersion).toBe(4);
   expect(saved.materials).toHaveLength(6);
   expect(saved.products[0].items).toHaveLength(6);
   expect(errors).toEqual([]);
@@ -112,7 +112,7 @@ test('dados da v0.3 viram o primeiro produto com o mesmo preço (RF-25)', async 
   // Recarregar mantém tudo (salvo como v3)
   await page.reload();
   await expect(result(page)).toContainText(brl('38,82'));
-  expect((await savedState(page)).schemaVersion).toBe(3);
+  expect((await savedState(page)).schemaVersion).toBe(4);
 });
 
 test('campo vazio não vira zero e o atalho leva ao campo (RN-15, RF-16)', async ({ page }) => {
@@ -220,7 +220,7 @@ test('backup: baixar, apagar tudo e restaurar (RF-24)', async ({ page }, testInf
   const { readFile } = await import('node:fs/promises');
   const backup = JSON.parse(await readFile(file, 'utf8'));
   expect(backup.app).toBe('ponto-equilibrio');
-  expect(backup.schemaVersion).toBe(3);
+  expect(backup.schemaVersion).toBe(4);
   expect(backup.products).toHaveLength(1);
 
   await page.getByRole('button', { name: 'Apagar tudo' }).click();
@@ -290,6 +290,43 @@ test('ponto de equilíbrio: quanto vender, simulação e tabela (RN-10, RN-17)',
   // Pelo menu também chega
   await page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Ponto de equilíbrio' }).click();
   await expect(answer).toContainText('21 unidades');
+});
+
+test('outra forma de venda: o bolo em fatias, com preço, comparação e conferência (RN-18)', async ({ page }) => {
+  await openWithSaved(page, V2_GOLDEN, '#/produtos/p1');
+  const card = page.getByRole('region', { name: 'Outras formas de venda' });
+  await card.getByRole('button', { name: 'Adicionar forma de venda' }).click();
+  await expect(card.getByLabel('Uma produção rende')).toBeFocused();
+  const slices = card.getByRole('region', { name: 'Resultado em fatias' });
+  await expect(slices).toContainText('Falta: quantas fatias saem de uma produção.');
+
+  // 12 fatias, potinho de R$ 0,50 e 10 minutos para cortar e embalar
+  await fill(card, 'Uma produção rende', 12);
+  await fill(card, 'Embalagem por fatia', '0,50');
+  await fill(card, 'Tempo a mais por produção', 10);
+  await expect(slices).toContainText(brl('4,09'));
+  await expect(slices.getByRole('row', { name: /em 12 fatias/ })).toContainText(brl('49,06'));
+  await expect(slices.getByRole('row', { name: /como 1 unidade/ })).toContainText(brl('38,82'));
+  await expect(slices).toContainText(/vende R\$\s10,24 a mais/);
+  await expect(result(page).getByRole('list', { name: 'Outras formas de venda' })).toContainText(brl('4,09'));
+
+  // Conferir o preço que a pessoa cobra
+  await fill(card, 'Quanto você cobra por fatia', 6);
+  await expect(slices).toContainText('você lucra');
+  await fill(card, 'Quanto você cobra por fatia', 2);
+  await expect(slices).toContainText('prejuízo');
+  await expect(slices).toContainText(/cobre pelo menos R\$\s2,86/);
+
+  // A lista de produtos mostra o preço da fatia
+  await page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Produtos' }).click();
+  await expect(page.getByRole('row', { name: /Bolo de laranja/ })).toContainText(/Em fatias:\s*R\$\s4,09/);
+
+  // Tirar e desfazer
+  await page.getByRole('link', { name: 'Bolo de laranja' }).click();
+  await card.getByRole('button', { name: 'Tirar a venda em fatias' }).click();
+  await expect(slices).toBeHidden();
+  await page.getByRole('button', { name: 'Desfazer' }).click();
+  await expect(slices).toContainText(brl('4,09'));
 });
 
 test('ponto de equilíbrio sem produto completo explica o que fazer', async ({ page }) => {

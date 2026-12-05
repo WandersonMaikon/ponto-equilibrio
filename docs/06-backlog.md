@@ -23,6 +23,7 @@ Tipo: 🆕 funcionalidade · 🐞 defeito/inconsistência do protótipo · ♿ a
 | BL-16 | 🆕 | P2 | Primeiro uso vazio e cadastro guiado | 2 | |
 | BL-17 | 🐞 | P3 | Ícone e logo ainda são um bolo | 2 | ✅ v0.4 |
 | BL-18 | 🆕 | P1 | Tela do ponto de equilíbrio, com gráfico e simulador | 2 | ✅ v0.4 |
+| BL-19 | 🆕 | P1 | Outras formas de venda do mesmo produto (inteiro e em fatias) | 2 | ✅ v0.4 |
 
 ---
 
@@ -145,3 +146,14 @@ O ícone do app (`public/icons/`) desenha um bolo (o painel já usa uma balança
 - [x] Preço que não cobre o custo variável: explica que não há ponto de equilíbrio; sem custos fixos: qualquer venda dá lucro
 - [x] Ficha do produto com o número em destaque e o link "Ver gráfico e simular"
 - [x] Números só do core (`src/core/breakeven.js`), com testes; teste de interface no computador, no celular e sem internet
+
+### BL-19 · Outras formas de venda do mesmo produto
+**Como** quem vende o mesmo produto de mais de um jeito (o bolo inteiro e em fatias, o salgado por unidade e por cento), **quero** ver o preço de cada jeito a partir da mesma produção, **para** saber quanto cobrar pela fatia e se vale a pena vender assim. Antes era preciso duplicar o produto e refazer as contas à mão.
+
+- [x] Cartão "Outras formas de venda" na ficha: quanto uma produção rende nessa forma, embalagem própria, tempo a mais e, se quiser, quanto já cobra (RN-18)
+- [x] Preço sugerido, custo e lucro por fatia; uma produção vendida em fatias × inteira, com a diferença
+- [x] Conferir o preço cobrado: lucro e margem, ou prejuízo com o preço mínimo
+- [x] Entre unidade, dúzia e cento o rendimento já vem calculado
+- [x] Preço de cada forma no painel de resultado, na ficha para enviar e na lista de produtos
+- [x] Tirar uma forma tem Desfazer; formato salvo v4, com migração e saneamento
+- [x] Números só do core, com testes; teste de interface no computador

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { formatBRL, formatPct, formatUnits, unitName } from '../../core/format.js';
+import { formatBRL, formatPct, formatUnits, unitName, unitPluralName } from '../../core/format.js';
 import { makeId } from '../../state/storage.js';
 import { Badge, Button, Card, EmptyState, Icon, PageHeader } from '../components/ui.jsx';
 import { useCreateProduct, usePricedProducts } from '../pricing.js';
@@ -25,6 +25,28 @@ export function ProductStatus({ issues, result }) {
     <Badge tone="success" icon="check">
       Completo
     </Badge>
+  );
+}
+
+/** Preço de cada outra forma de venda (RN-18), embaixo do produto. */
+function FormPrices({ forms, complete }) {
+  if (!complete || forms.length === 0) return null;
+  return (
+    <ul className="mt-1 space-y-0.5 text-[13px] text-zinc-600">
+      {forms.map(({ form, result: f, complete: ok }) => (
+        <li key={form.id}>
+          Em {unitPluralName(form.unit)}:{' '}
+          {ok ? (
+            <span className="tabular font-medium text-zinc-900">
+              {formatBRL(f.finalPrice)}
+              <span className="font-normal text-zinc-500">/{unitName(form.unit)}</span>
+            </span>
+          ) : (
+            <span className="text-amber-800">falta dizer quanto rende</span>
+          )}
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -75,7 +97,7 @@ export default function Products() {
             </div>
             {/* Celular: lista em cartões. Computador: tabela completa. */}
             <ul className="divide-y divide-zinc-100 md:hidden">
-              {rows.map(({ product: p, result: r, issues, complete }) => (
+              {rows.map(({ product: p, result: r, issues, complete, forms }) => (
                 <li key={p.id}>
                   <a href={href.product(p.id)} className="block px-4 py-3.5 active:bg-zinc-50">
                     <div className="flex items-start justify-between gap-3">
@@ -84,6 +106,7 @@ export default function Products() {
                         {complete ? formatBRL(r.finalPrice) : <span className="font-normal text-zinc-400">—</span>}
                       </span>
                     </div>
+                    <FormPrices forms={forms} complete={complete} />
                     <div className="mt-1.5 flex items-center justify-between gap-3 text-xs text-zinc-500">
                       <ProductStatus issues={issues} result={r} />
                       {complete && (
@@ -113,7 +136,7 @@ export default function Products() {
                   </tr>
                 </thead>
                 <tbody>
-                  {rows.map(({ product: p, result: r, issues, complete }) => (
+                  {rows.map(({ product: p, result: r, issues, complete, forms }) => (
                     <tr key={p.id} className="hover:bg-zinc-50/60">
                       <td>
                         <a href={href.product(p.id)} className="font-medium text-zinc-900 hover:text-accent-700">
@@ -122,6 +145,7 @@ export default function Products() {
                         <div className="mt-0.5 text-xs text-zinc-500">
                           {p.yield.qty ? `Rende ${formatUnits(p.yield.qty, p.yield.unit)} por produção` : 'Rendimento não informado'}
                         </div>
+                        <FormPrices forms={forms} complete={complete} />
                       </td>
                       <td className="tabular text-right text-zinc-600">{complete ? formatBRL(r.totalUnitCost) : '—'}</td>
                       <td className="tabular text-right font-semibold text-zinc-900">
